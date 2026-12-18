@@ -1,0 +1,160 @@
+<div class="adm-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="adm-main">
+    <div class="adm-header">
+      <div>
+        <h1 class="adm-header-title">Modération & signalements</h1>
+        <p class="adm-header-sub">Gérez les contenus signalés par la communauté et suivez leur traitement.</p>
+      </div>
+
+      <span class="adm-badge adm-badge--yellow" *ngIf="stats">
+        <i class="fa-solid fa-clock"></i>
+        {{ stats.pending }} en attente
+      </span>
+    </div>
+
+    <div class="adm-body mod-body">
+      <div class="adm-alert adm-alert--error" *ngIf="error">{{ error }}</div>
+
+      <section class="mod-stats-grid" *ngIf="stats">
+        <article class="mod-stat-card">
+          <div class="mod-stat-icon mod-stat-icon--blue"><i class="fa-solid fa-flag"></i></div>
+          <div>
+            <h3>{{ stats.total }}</h3>
+            <p>Total signalements</p>
+          </div>
+        </article>
+
+        <article class="mod-stat-card">
+          <div class="mod-stat-icon mod-stat-icon--red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div>
+            <h3>{{ stats.urgent }}</h3>
+            <p>Critiques / urgents</p>
+          </div>
+        </article>
+
+        <article class="mod-stat-card">
+          <div class="mod-stat-icon mod-stat-icon--orange"><i class="fa-solid fa-building-circle-exclamation"></i></div>
+          <div>
+            <h3>{{ stats.companies_reported }}</h3>
+            <p>Entreprises signalées</p>
+          </div>
+        </article>
+
+        <article class="mod-stat-card">
+          <div class="mod-stat-icon mod-stat-icon--purple"><i class="fa-solid fa-comment-dots"></i></div>
+          <div>
+            <h3>{{ stats.comments_reported }}</h3>
+            <p>Avis signalés</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="adm-card mod-filter-card">
+        <div class="adm-toolbar mod-toolbar">
+          <div class="mod-filter-group">
+            <label class="mod-filter-label">Statut</label>
+            <select class="adm-select" [(ngModel)]="filters.status" (change)="applyFilters()">
+              <option value="">Tous les statuts</option>
+              <option value="pending">En attente</option>
+              <option value="under_review">En cours</option>
+              <option value="resolved">Résolus</option>
+              <option value="rejected">Rejetés</option>
+            </select>
+          </div>
+
+          <div class="mod-filter-group">
+            <label class="mod-filter-label">Priorité</label>
+            <select class="adm-select" [(ngModel)]="filters.priority" (change)="applyFilters()">
+              <option value="">Toutes les priorités</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">Haute</option>
+              <option value="medium">Moyenne</option>
+              <option value="low">Basse</option>
+            </select>
+          </div>
+
+          <div class="mod-filter-group">
+            <label class="mod-filter-label">Type</label>
+            <select class="adm-select" [(ngModel)]="filters.type" (change)="applyFilters()">
+              <option value="">Tous les types</option>
+              <option value="entreprise">Entreprises</option>
+              <option value="evaluation">Commentaires</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="adm-card adm-card--list mod-table-shell">
+        <div class="adm-alert adm-alert--info" *ngIf="loading">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          Chargement des signalements...
+        </div>
+
+        <div class="adm-table-wrap adm-table-wrap--fill" *ngIf="!loading">
+          <table class="adm-table mod-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Raison</th>
+                <th>Signalé par</th>
+                <th>Priorité</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let report of reports">
+                <td><strong>#{{ report.id }}</strong></td>
+                <td>
+                  <span class="mod-type-badge">{{ getTargetLabel(report.target_type) }}</span>
+                </td>
+                <td>
+                  <div class="mod-reason-cell">
+                    <strong>{{ report.reason }}</strong>
+                    <span *ngIf="report.description" class="mod-sub-desc">{{ report.description | slice:0:60 }}...</span>
+                  </div>
+                </td>
+                <td>{{ report.reporter?.name }}</td>
+                <td>
+                  <span [class]="'mod-prio-badge ' + getPriorityClass(report.priority)">
+                    {{ report.priority }}
+                  </span>
+                </td>
+                <td>{{ report.created_at | date:'shortDate' }}</td>
+                <td>
+                  <span [class]="'mod-status-badge ' + getStatusClass(report.status)">
+                    {{ report.status }}
+                  </span>
+                </td>
+                <td>
+                  <a
+                    class="mod-view-link"
+                    [routerLink]="['/admin/moderation/reports', report.id]"
+                    (mousedown)="openReport(report.id, $event)"
+                  >
+                    Examiner
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </a>
+                </td>
+              </tr>
+
+              <tr *ngIf="reports.length === 0">
+                <td colspan="8" class="adm-empty">Aucun signalement trouvé.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mod-pagination" *ngIf="!loading && pagination && pagination.last_page > 1">
+          <button class="mod-pagination-btn" [disabled]="filters.page === 1" (click)="changePage(filters.page - 1)">Précédent</button>
+          <span>Page {{ filters.page }} sur {{ pagination.last_page }}</span>
+          <button class="mod-pagination-btn" [disabled]="filters.page === pagination.last_page" (click)="changePage(filters.page + 1)">Suivant</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>

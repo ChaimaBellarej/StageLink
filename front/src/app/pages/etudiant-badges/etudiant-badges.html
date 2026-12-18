@@ -1,0 +1,279 @@
+﻿<div class="eb-root ec-root" [class.sidebar-collapsed]="sidebarCollapsed">
+  <aside class="ec-sidebar" [class.is-mobile-open]="mobileSidebarOpen">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <span class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </span>
+
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()" title="Reduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="profilePhotoUrl; else sbInit" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #sbInit>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ currentUserName }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+        <a routerLink="/etudiant/dashboard" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/etudiant/profil" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+        </a>
+        
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item active">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+          <span class="ec-nav-count">{{ summary.unlocked }}/{{ summary.total }}</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button type="button" class="ec-nav-item ec-nav-logout" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <main class="eb-main">
+    <app-student-topbar
+      currentLabel="Mes badges"
+      [profileName]="currentUserName"
+      [profilePhotoUrl]="profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+      <button studentTopbarActions class="eb-refresh-btn" (click)="loadBadges()" [class.spinning]="loading" title="Actualiser">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+    </app-student-topbar>
+
+    <div class="eb-content">
+      <div class="eb-hero eb-anim-1">
+        <div class="eb-hero-grid"></div>
+        <div class="eb-hero-orb eb-orb-1"></div>
+        <div class="eb-hero-orb eb-orb-2"></div>
+
+        <div class="eb-hero-left">
+          <div class="eb-hero-tag">
+            <span class="eb-hero-pulse"></span>
+            Systeme de gamification
+          </div>
+          <h1 class="eb-hero-title">
+            Mes <em>badges</em>
+          </h1>
+          <p class="eb-hero-sub">
+            Chaque badge recompense une etape de votre parcours sur StageLink. Restez active et debloquez-les tous.
+          </p>
+        </div>
+
+        <div class="eb-hero-score">
+          <div class="eb-score-ring">
+            <svg viewBox="0 0 100 100" class="eb-score-svg">
+              <circle class="eb-score-bg" cx="50" cy="50" r="42"></circle>
+              <circle
+                class="eb-score-fill"
+                cx="50"
+                cy="50"
+                r="42"
+                [style.stroke-dashoffset]="getScoreOffset()"
+              ></circle>
+            </svg>
+            <div class="eb-score-inner">
+              <span class="eb-score-num">{{ summary.unlocked }}</span>
+              <span class="eb-score-sep">/</span>
+              <span class="eb-score-tot">{{ summary.total }}</span>
+            </div>
+          </div>
+          <p class="eb-score-label">Badges debloques</p>
+          <div class="eb-score-bar">
+            <div
+              class="eb-score-bar-fill"
+              [style.width.%]="summary.total > 0 ? (summary.unlocked * 100 / summary.total) : 0"
+            ></div>
+          </div>
+        </div>
+
+        <div class="eb-hf eb-hf-1">
+          <i class="fa-solid fa-trophy"></i>
+          {{ summary.unlocked }} debloques
+        </div>
+        <div class="eb-hf eb-hf-2">
+          <i class="fa-solid fa-lock-open"></i>
+          {{ summary.locked }} restants
+        </div>
+      </div>
+
+      <div class="eb-state eb-state-error eb-anim-2" *ngIf="error">
+        <div class="eb-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <span>{{ error }}</span>
+      </div>
+      <div class="eb-state eb-state-loading eb-anim-2" *ngIf="loading && !error">
+        <div class="eb-state-icon"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+        <span>Chargement de vos badges...</span>
+      </div>
+
+      <ng-container *ngIf="!loading && !error">
+        <div class="eb-next-tip eb-anim-2" *ngIf="getNextBadge() as next">
+          <div class="eb-tip-icon-wrap">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <div class="eb-tip-body">
+            <strong>Prochain objectif</strong>
+            <span>"{{ next.name }}" - {{ next.criteria }}</span>
+          </div>
+          <a routerLink="/etudiant/profil" class="eb-tip-cta" *ngIf="next.key === 'profil_complet'">
+            <i class="fa-solid fa-arrow-right"></i>
+            Completer mon profil
+          </a>
+          <a routerLink="/offres" class="eb-tip-cta" *ngIf="next.key !== 'profil_complet'">
+            <i class="fa-solid fa-arrow-right"></i>
+            Explorer les offres
+          </a>
+        </div>
+
+        <div class="eb-all-done eb-anim-2" *ngIf="summary.locked === 0 && summary.total > 0">
+          <div class="eb-done-icon"><i class="fa-solid fa-crown"></i></div>
+          <div>
+            <h2>Felicitations, vous avez tout debloque.</h2>
+            <p>Vous avez obtenu tous les badges disponibles. Revenez pour de nouveaux defis.</p>
+          </div>
+        </div>
+
+        <div class="eb-grid eb-anim-3" *ngIf="badges.length > 0">
+          <div
+            class="eb-card"
+            [class.eb-card-unlocked]="badge.unlocked"
+            [class.eb-card-locked]="!badge.unlocked"
+            [attr.data-color]="badge.color"
+            *ngFor="let badge of badges; let i = index"
+            [style.animation-delay]="(i * 0.06) + 's'"
+          >
+            <div class="eb-card-stripe" [attr.data-color]="badge.color"></div>
+
+            <div class="eb-card-lock-icon" *ngIf="!badge.unlocked">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+
+            <div class="eb-icon-wrap">
+              <div class="eb-icon-ring" [attr.data-color]="badge.color">
+                <i [class]="badge.icon"></i>
+              </div>
+              <div class="eb-icon-check" *ngIf="badge.unlocked">
+                <i class="fa-solid fa-check"></i>
+              </div>
+            </div>
+
+            <div class="eb-card-body">
+              <h3 class="eb-card-name">{{ badge.name }}</h3>
+              <p class="eb-card-desc">{{ badge.description }}</p>
+
+              <div class="eb-prog" *ngIf="badge.progress">
+                <div class="eb-prog-track">
+                  <div
+                    class="eb-prog-fill"
+                    [attr.data-color]="badge.color"
+                    [style.width.%]="getProgressPercent(badge)"
+                  ></div>
+                </div>
+                <span class="eb-prog-label">{{ badge.progress.current }}/{{ badge.progress.total }}</span>
+              </div>
+
+              <p class="eb-criteria">
+                <i class="fa-solid fa-circle-info"></i>
+                {{ badge.criteria }}
+              </p>
+
+              <div class="eb-unlocked-at" *ngIf="badge.unlocked && badge.unlocked_at">
+                <i class="fa-solid fa-calendar-check"></i>
+                Debloque le {{ badge.unlocked_at | date:'dd/MM/yyyy' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="eb-howto eb-anim-3">
+          <div class="eb-howto-header">
+            <div class="eb-howto-header-icon">
+              <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <div>
+              <h2>Comment fonctionnent les badges ?</h2>
+              <p>Progressez sur StageLink pour debloquer des recompenses</p>
+            </div>
+          </div>
+          <div class="eb-howto-grid">
+            <div class="eb-howto-card">
+              <div class="eb-howto-icon eb-hi-rose">
+                <i class="fa-solid fa-user-plus"></i>
+              </div>
+              <h4>1. Creez votre compte</h4>
+              <p>L'inscription suffit pour votre premier badge. Bienvenue dans la communaute.</p>
+            </div>
+            <div class="eb-howto-card">
+              <div class="eb-howto-icon eb-hi-plum">
+                <i class="fa-solid fa-sliders"></i>
+              </div>
+              <h4>2. Completez votre profil</h4>
+              <p>Un profil complet augmente vos chances et debloque le badge "Profil complet".</p>
+            </div>
+            <div class="eb-howto-card">
+              <div class="eb-howto-icon eb-hi-green">
+                <i class="fa-solid fa-paper-plane"></i>
+              </div>
+              <h4>3. Postulez activement</h4>
+              <p>Envoyez des candidatures et franchissez les seuils de 3 et 5 candidatures.</p>
+            </div>
+            <div class="eb-howto-card">
+              <div class="eb-howto-icon eb-hi-gold">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
+              <h4>4. Decrochez un stage</h4>
+              <p>Une candidature acceptee vous octroie le precieux badge "Top candidat".</p>
+            </div>
+          </div>
+        </section>
+      </ng-container>
+    </div>
+  </main>
+</div>
+
+
+

@@ -1,0 +1,50 @@
+<header class="ds-navbar">
+  <button class="ds-burger" type="button" (click)="emitBurgerClick()">
+    <i class="fa-solid fa-bars"></i>
+  </button>
+
+  <div class="ds-breadcrumb">
+    <span class="ds-bc-home"><i class="fa-solid fa-house"></i></span>
+    <i *ngIf="showParentLabel" class="fa-solid fa-chevron-right ds-bc-sep"></i>
+    <span *ngIf="showParentLabel">{{ parentLabel }}</span>
+    <i class="fa-solid fa-chevron-right ds-bc-sep"></i>
+    <span class="ds-bc-current">{{ currentLabel }}</span>
+  </div>
+
+  <div class="ds-navbar-actions">
+    <div class="ds-navbar-extra-actions">
+      <ng-content select="[studentTopbarActions]"></ng-content>
+    </div>
+
+    <app-notification-bell></app-notification-bell>
+
+    <div class="ds-avatar-menu-wrap">
+      <button class="ds-avatar-trigger" type="button" (click)="toggleAvatarMenu()">
+        <div class="ds-avatar-wrap">
+          <div class="ds-nav-avatar">
+            <img *ngIf="profilePhotoUrl; else topbarInitials" [src]="profilePhotoUrl" alt="Photo de profil" />
+            <ng-template #topbarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ds-avatar-online"></div>
+        </div>
+      </button>
+
+      <div class="ds-avatar-dropdown" [class.open]="avatarMenuOpen">
+        <div class="ds-avatar-dropdown-head">
+          <div class="ds-avatar-dropdown-name">{{ displayName }}</div>
+          <div class="ds-avatar-dropdown-role">Espace etudiant</div>
+        </div>
+
+        <button class="ds-avatar-dropdown-item" type="button" (click)="goToProfile()">
+          <i class="fa-solid fa-user-circle"></i>
+          <span>Mon profil</span>
+        </button>
+
+        <button class="ds-avatar-dropdown-item ds-avatar-dropdown-item-logout" type="button" (click)="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Deconnexion</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

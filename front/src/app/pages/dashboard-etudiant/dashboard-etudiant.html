@@ -1,0 +1,496 @@
+<div class="ds-root" [class.sidebar-collapsed]="sidebarCollapsed" [class.sidebar-open]="mobileSidebarOpen">
+  <aside class="ec-sidebar">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <a routerLink="/" class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image-student">
+        </a>
+
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()" title="Reduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="student.profilePhotoUrl; else sidebarDashboardInitials" [src]="student.profilePhotoUrl" alt="avatar" />
+            <ng-template #sidebarDashboardInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ student.name || 'Etudiant' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+        <a routerLink="/etudiant/dashboard" class="ec-nav-item active" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/etudiant/profil" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button class="ec-nav-item ec-nav-logout" type="button" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+
+      <div class="ds-sidebar-upgrade">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <p>Completez votre profil pour un meilleur matching.</p>
+        <div class="ds-upgrade-bar">
+          <div class="ds-upgrade-fill" [style.width]="student.profileScore + '%'"></div>
+        </div>
+        <span>{{ student.profileScore }}% complete</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <div class="ds-main">
+    <header class="ds-navbar">
+      <button class="ds-burger" type="button" (click)="openMobileSidebar()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <div class="ds-breadcrumb">
+        <span class="ds-bc-home"><i class="fa-solid fa-house"></i></span>
+        <i class="fa-solid fa-chevron-right ds-bc-sep"></i>
+        <span class="ds-bc-current">Dashboard</span>
+      </div>
+
+      <div class="ds-search">
+        <i class="fa-solid fa-magnifying-glass ds-search-icon"></i>
+        <input type="text" placeholder="Rechercher une offre, competence..." class="ds-search-input" [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()" (keydown.enter)="openFirstSearchResult($event)" />
+        
+        <!-- Search Results Dropdown -->
+        <div class="ds-search-results" *ngIf="searchResults.length > 0 || isSearching">
+          <div class="ds-search-loading" *ngIf="isSearching">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Recherche en cours...
+          </div>
+          
+          <div class="ds-search-empty" *ngIf="!isSearching && searchResults.length === 0 && searchQuery.length >= 2">
+            Aucun résultat pour "{{ searchQuery }}"
+          </div>
+
+          <div class="ds-search-item-result" *ngFor="let result of searchResults" (click)="selectSearchResult(result)">
+            <div class="ds-search-item-icon" [style.background]="getCompanyColor(result.entreprise?.name || 'ST')">
+              <img *ngIf="result.entreprise?.profile_photo_url; else searchInitials" [src]="result.entreprise?.profile_photo_url" class="ds-search-avatar" alt="logo">
+              <ng-template #searchInitials>
+                <span>{{ getCompanyInitials(result.entreprise?.name || 'ST') }}</span>
+              </ng-template>
+            </div>
+            <div class="ds-search-item-info">
+              <div class="ds-search-item-title">{{ result.titre }}</div>
+              <div class="ds-search-item-sub">{{ result.entreprise?.name }} · {{ result.lieu }}</div>
+            </div>
+            <div class="ds-search-item-type" [class.type-pfe]="result.type_stage?.includes('PFE')">
+              {{ result.type_stage }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-navbar-actions">
+        <app-notification-bell></app-notification-bell>
+
+        <div class="ds-avatar-menu-wrap">
+          <button class="ds-avatar-trigger" type="button" (click)="toggleAvatarMenu()">
+            <div class="ds-avatar-wrap">
+              <div class="ds-nav-avatar">
+                <img *ngIf="student.profilePhotoUrl; else topDashboardInitials" [src]="student.profilePhotoUrl" alt="Photo de profil" />
+                <ng-template #topDashboardInitials>{{ getInitials() }}</ng-template>
+              </div>
+              <div class="ds-avatar-online"></div>
+            </div>
+          </button>
+
+          <div class="ds-avatar-dropdown" [class.open]="avatarMenuOpen">
+            <div class="ds-avatar-dropdown-head">
+              <div class="ds-avatar-dropdown-name">{{ student.name || 'Etudiant' }}</div>
+              <div class="ds-avatar-dropdown-role">Espace etudiant</div>
+            </div>
+
+            <button class="ds-avatar-dropdown-item" type="button" (click)="goToProfile()">
+              <i class="fa-solid fa-user-circle"></i>
+              <span>Mon profil</span>
+            </button>
+
+            <button class="ds-avatar-dropdown-item ds-avatar-dropdown-item-logout" type="button" (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Deconnexion</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="ds-content">
+      <div class="ds-welcome-row">
+
+        <!-- Welcome animated banner -->
+        <div class="ds-welcome ds-anim-1">
+          <div class="ds-welcome-blob ds-blob-1"></div>
+          <div class="ds-welcome-blob ds-blob-2"></div>
+          <div class="ds-welcome-blob ds-blob-3"></div>
+          <div class="ds-welcome-particles">
+            <span class="ds-particle p1"></span>
+            <span class="ds-particle p2"></span>
+            <span class="ds-particle p3"></span>
+            <span class="ds-particle p4"></span>
+            <span class="ds-particle p5"></span>
+            <span class="ds-particle p6"></span>
+          </div>
+          <div class="ds-welcome-content">
+            <div class="ds-welcome-text">
+              <h1 class="ds-welcome-title">
+                Bonjour, <em>{{ (student.name || 'Etudiant').split(' ')[0] }}</em>
+              </h1>
+              <p class="ds-welcome-sub">{{ today }} </p>
+            </div>
+      
+          </div>
+          <div class="ds-welcome-img-wrap">
+            <div class="ds-welcome-img-float">
+              <img src="/assets/images/welcome.png" alt="Bienvenue" class="ds-welcome-img" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar card -->
+        <div class="ds-calendar-card ds-anim-1">
+          <div class="ds-cal-header">
+            <button class="ds-cal-nav" type="button" (click)="prevMonth()">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <span class="ds-cal-title">{{ calendarMonth }} {{ calendarYear }}</span>
+            <button class="ds-cal-nav" type="button" (click)="nextMonth()">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+          <div class="ds-cal-grid">
+            <span class="ds-cal-day-name" *ngFor="let d of dayNames">{{ d }}</span>
+            <span
+              *ngFor="let day of calendarDays"
+              [class]="'ds-cal-day' + (!day ? ' ds-cal-empty' : '') + (isToday(day) ? ' ds-cal-today' : '')"
+            >{{ day || '' }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="ds-stats-row">
+        <div class="ds-stat-card ds-anim-1">
+          <div class="ds-stat-icon si-rose"><i class="fa-solid fa-bullseye"></i></div>
+          <div class="ds-stat-body">
+            <div class="ds-stat-value">{{ stats.avgScore }}%</div>
+            <div class="ds-stat-label">Score competences</div>
+          </div>
+        </div>
+
+        <div class="ds-stat-card ds-anim-2">
+          <div class="ds-stat-icon si-plum"><i class="fa-solid fa-paper-plane"></i></div>
+          <div class="ds-stat-body">
+            <div class="ds-stat-value">{{ stats.totalApps }}</div>
+            <div class="ds-stat-label">Candidatures envoyees</div>
+          </div>
+        </div>
+
+        <div class="ds-stat-card ds-anim-3">
+          <div class="ds-stat-icon si-green"><i class="fa-solid fa-fire"></i></div>
+          <div class="ds-stat-body">
+            <div class="ds-stat-value">{{ stats.newOffers }}</div>
+            <div class="ds-stat-label">Offres disponibles</div>
+          </div>
+        </div>
+
+        <div class="ds-stat-card ds-anim-4">
+          <div class="ds-stat-icon si-gold"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div class="ds-stat-body">
+            <div class="ds-stat-value">{{ stats.matchedSkills }}</div>
+            <div class="ds-stat-label">Competences ajoutees</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-mid-row">
+        <div class="ds-card ds-matching-card ds-anim-2">
+          <div class="ds-card-header">
+            <h2 class="ds-card-title">
+              <i class="fa-solid fa-bullseye"></i>
+              Votre profil
+            </h2>
+            <a routerLink="/etudiant/profil" class="ds-card-link">Modifier <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+
+          <div class="ds-circle-wrap">
+            <svg class="ds-circle-svg" viewBox="0 0 120 120">
+              <circle class="ds-circle-bg" cx="60" cy="60" r="50"></circle>
+              <circle class="ds-circle-fill" cx="60" cy="60" r="50" [style.stroke-dashoffset]="getCircleOffset()"></circle>
+            </svg>
+            <div class="ds-circle-inner">
+              <span class="ds-circle-num">{{ stats.avgScore }}</span>
+              <span class="ds-circle-pct">%</span>
+              <span class="ds-circle-label">Niveau moyen</span>
+            </div>
+          </div>
+
+          <div class="ds-matching-details">
+            <div class="ds-md-row">
+              <span class="ds-md-label"><i class="fa-solid fa-check"></i> Competences</span>
+              <span class="ds-md-val">{{ stats.matchedSkills }}/{{ stats.totalSkills }}</span>
+            </div>
+            <div class="ds-md-row">
+              <span class="ds-md-label"><i class="fa-solid fa-briefcase"></i> Offres publiees</span>
+              <span class="ds-md-val">{{ stats.compatibleOffers }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-card ds-offers-card ds-anim-3">
+          <div class="ds-card-header">
+            <h2 class="ds-card-title">
+              <i class="fa-solid fa-fire"></i>
+              Offres recommandees
+            </h2>
+            <a routerLink="/offres" class="ds-card-link">Voir tout <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+
+          <p class="ds-empty-state" *ngIf="recommendedOffers.length === 0">
+            Aucune offre publiee ne correspond encore a votre profil.
+          </p>
+
+          <div class="ds-offer-list" *ngIf="recommendedOffers.length > 0">
+            <div class="ds-offer-item" *ngFor="let o of recommendedOffers; let i = index" [style.animation-delay.s]="i * 0.08">
+              <div class="ds-offer-logo" [style.background]="o.color">{{ o.initials }}</div>
+              <div class="ds-offer-body">
+                <div class="ds-offer-title">{{ o.title }}</div>
+                <div class="ds-offer-meta">
+                  <span><i class="fa-solid fa-building"></i> {{ o.company }}</span>
+                  <span><i class="fa-solid fa-location-dot"></i> {{ o.city }}</span>
+                  <span class="ds-offer-type">{{ o.type }}</span>
+                </div>
+              </div>
+              <div class="ds-offer-right">
+                <div [class]="'ds-offer-score ' + getScoreClass(o.score)">{{ o.score }}%</div>
+                <a routerLink="/offres" class="ds-offer-btn" title="Voir les offres">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-bot-row">
+        <div class="ds-card ds-apps-card ds-anim-4">
+          <div class="ds-card-header">
+            <h2 class="ds-card-title">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              Mes candidatures
+            </h2>
+            <a routerLink="/etudiant/candidatures" class="ds-card-link">Toutes <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+
+          <p class="ds-empty-state" *ngIf="recentApplications.length === 0">
+            Aucune candidature enregistree pour le moment.
+          </p>
+
+          <div class="ds-app-list" *ngIf="recentApplications.length > 0">
+            <div class="ds-app-item" *ngFor="let a of recentApplications">
+              <div class="ds-app-logo" [style.background]="a.color">{{ a.initials }}</div>
+              <div class="ds-app-body">
+                <div class="ds-app-title">{{ a.title }}</div>
+                <div class="ds-app-company">
+                  {{ a.company }} · 
+                  <span [style.color]="(a.match_score || 0) >= 70 ? '#16a34a' : '#d97706'" style="font-weight: 700;">
+                    {{ a.match_score || 0 }}% Match
+                  </span>
+                </div>
+              </div>
+              <div class="ds-app-right">
+                <span [class]="'ds-app-status status-' + a.status">
+                  <i [class]="getStatusIcon(a.status)"></i>
+                  {{ getStatusLabel(a.status) }}
+                </span>
+                <span class="ds-app-date">{{ a.date }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ds-card ds-skill-card ds-anim-4">
+          <div class="ds-card-header">
+            <h2 class="ds-card-title">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              Mes competences
+            </h2>
+            <span class="ds-card-tag ds-tag-ai">Dynamique</span>
+          </div>
+          <p class="ds-skill-sub">Ces competences sont enregistrees dans la base de donnees.</p>
+
+          <form class="ds-skill-form" (ngSubmit)="addCompetence()">
+            <input type="text" name="competence_nom" placeholder="Ex: Laravel, Angular, SQL..." [(ngModel)]="newCompetence.nom" />
+            <input type="number" name="competence_niveau" min="0" max="100" [(ngModel)]="newCompetence.niveau" />
+            <select name="competence_priorite" [(ngModel)]="newCompetence.priorite">
+              <option value="high">Prioritaire</option>
+              <option value="medium">Important</option>
+              <option value="low">Utile</option>
+            </select>
+            <button type="submit" [disabled]="competenceSaving">
+              {{ competenceSaving ? 'Ajout...' : 'Ajouter' }}
+            </button>
+          </form>
+
+          <p class="ds-inline-error" *ngIf="dashboardError">{{ dashboardError }}</p>
+          <p class="ds-empty-state" *ngIf="skillGaps.length === 0 && !dashboardError">
+            Aucune competence enregistree. Ajoutez votre premiere competence.
+          </p>
+
+          <div class="ds-skill-list">
+            <div class="ds-skill-row" *ngFor="let s of skillGaps; let i = index" [style.animation-delay.s]="i * 0.1">
+              <div class="ds-skill-info">
+                <span class="ds-skill-name">{{ s.name }}</span>
+                <span class="ds-skill-pct">{{ s.level }}%</span>
+              </div>
+              <div class="ds-skill-bar">
+                <div [class]="'ds-skill-fill fill-' + s.priority" [style.width]="s.level + '%'"></div>
+              </div>
+              <span [class]="'ds-skill-tag priority-' + s.priority">
+                {{ s.priority === 'high' ? 'Prioritaire' : s.priority === 'medium' ? 'Important' : 'Utile' }}
+              </span>
+              <button type="button" class="ds-skill-delete" *ngIf="s.id" (click)="deleteCompetence(s)" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-bot-row ds-anim-5" style="margin-top: 1.2rem;">
+        
+        <!-- Network Activity Widget -->
+        <div class="ds-card ds-notif-card" style="flex: 1;">
+          <div class="ds-card-header">
+            <h2 class="ds-card-title">
+              <i class="fa-solid fa-satellite-dish blue"></i>
+              Activité Réseau
+            </h2>
+            <a routerLink="/etudiant/entreprises-suivies" class="ds-card-link">Voir tout <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+
+          <div class="ds-notif-list-alt">
+            <div class="nw-empty-state" *ngIf="!networkActivity?.latest_offers?.length">
+              <div class="nw-empty-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+              <p>Aucune nouveauté dans votre réseau pour le moment.</p>
+              <a routerLink="/offres" class="nw-empty-link">Explorer les entreprises <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <!-- Latest Offers from Followed -->
+            <ng-container *ngIf="networkActivity?.latest_offers?.length">
+              <div class="ds-section-title">Nouveautés de votre réseau</div>
+              <div class="nw-activity-item" *ngFor="let offer of networkActivity?.latest_offers">
+                <div class="nw-item-side">
+                  <div class="nw-item-avatar" [style.background]="getCompanyColor(offer.entreprise.name)">
+                    <img *ngIf="offer.entreprise.profile_photo_url; else initialNw" [src]="offer.entreprise.profile_photo_url" alt="logo">
+                    <ng-template #initialNw><span>{{ getCompanyInitials(offer.entreprise.name) }}</span></ng-template>
+                  </div>
+                  <div class="nw-item-line"></div>
+                </div>
+                <div class="nw-item-main">
+                  <div class="nw-item-header">
+                    <span class="nw-item-company">{{ offer.entreprise.name }}</span>
+                    <span class="nw-item-dot"></span>
+                    <span class="nw-item-time">{{ formatRelativeTime(offer.created_at) }}</span>
+                  </div>
+                  <div class="nw-item-title">{{ offer.titre }}</div>
+                  <div class="nw-item-badges">
+                    <span class="nw-badge type-pfe" *ngIf="offer.type_stage?.includes('PFE')">PFE</span>
+                    <span class="nw-badge type-ete" *ngIf="offer.type_stage?.includes('Été')">Été</span>
+                    <span class="nw-badge type-classique" *ngIf="!offer.type_stage?.includes('PFE') && !offer.type_stage?.includes('Été')">{{ offer.type_stage }}</span>
+                    <span class="nw-badge-loc"><i class="fa-solid fa-location-dot"></i> {{ offer.lieu || 'Remote' }}</span>
+                  </div>
+                  <div class="nw-item-footer">
+                    <a [routerLink]="['/offres', offer.id]" class="nw-item-action">
+                      Découvrir l'offre <i class="fa-solid fa-arrow-right-long"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="ds-card ds-notif-card" style="flex: 1;">
+          <div class="ds-card-header">
+            <h2 class="ds-card-title">
+              <i class="fa-solid fa-bell"></i>
+              Notifications recentes
+            </h2>
+            <a routerLink="/notifications" class="ds-card-link">Voir tout <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+
+          <div class="ds-notif-list-alt">
+            <div class="notif-item-mini" *ngFor="let item of notifications" [class.unread]="!item.is_read">
+              <div class="notif-item-icon-mini" [style.color]="item.notification?.type?.color || '#8b5cf6'" [style.background-color]="(item.notification?.type?.color || '#8b5cf6') + '20'">
+                <i [class]="'fa-solid fa-' + (item.notification?.type?.icon || 'bell')"></i>
+              </div>
+              <div class="notif-item-content-mini">
+                <div class="notif-item-head-mini">
+                  <span class="notif-item-title-mini">{{ item.notification?.title }}</span>
+                  <span class="notif-item-time-mini">{{ item.created_at | date:'short' }}</span>
+                </div>
+                <div class="notif-item-body-mini">{{ item.notification?.content }}</div>
+              </div>
+            </div>
+            
+            <div class="ds-empty-state" *ngIf="notifications.length === 0">
+              Aucune notification recente.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+

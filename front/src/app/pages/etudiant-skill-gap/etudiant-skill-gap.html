@@ -1,0 +1,397 @@
+<div class="sg-root" [class.sidebar-collapsed]="sidebarCollapsed">
+  <aside class="ec-sidebar" [class.is-mobile-open]="mobileSidebarOpen">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <div class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </div>
+
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()" title="Reduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user" [attr.title]="currentUserName || 'Profil'">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="profilePhotoUrl; else skillGapInitials" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #skillGapInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ currentUserName || 'Etudiant' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+        <a routerLink="/etudiant/dashboard" class="ec-nav-item" title="Dashboard">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/etudiant/profil" class="ec-nav-item" title="Mon profil">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item" title="Mon CV">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item" title="Offres de stage">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item" title="Mes candidatures">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item" title="Messagerie">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+        </a>
+
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item active" title="Skill Gap">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item" title="Badges">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button type="button" class="ec-nav-item ec-nav-logout" (click)="logout()" title="Deconnexion">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <main class="sg-main">
+    <app-student-topbar
+      currentLabel="Skill Gap"
+      [profileName]="currentUserName"
+      [profilePhotoUrl]="profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+      <div studentTopbarActions class="sg-topbar-actions">
+        <button class="sg-refresh-btn" type="button" (click)="loadSkillGap(true)" [class.spinning]="loading" title="Actualiser">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <a routerLink="/etudiant/profil" class="sg-cta-btn">
+          <i class="fa-solid fa-pen-to-square"></i>
+          Mettre mon profil a jour
+        </a>
+      </div>
+    </app-student-topbar>
+
+    <div class="sg-content">
+      <section class="sg-hero">
+        <div class="sg-hero-grid"></div>
+        <div class="sg-hero-orb sg-orb-1"></div>
+        <div class="sg-hero-orb sg-orb-2"></div>
+
+        <div class="sg-hero-copy">
+          <div class="sg-hero-tag">
+            <span class="sg-hero-pulse"></span>
+            Analyse intelligente
+          </div>
+          <h1 class="sg-hero-title">
+            Votre <em>Skill Gap</em>
+          </h1>
+          <p class="sg-hero-sub">
+            Identifiez les competences deja fortes, celles qui vous manquent, et les offres que vous pouvez debloquer rapidement.
+          </p>
+        </div>
+
+        <div class="sg-hero-metrics">
+          <div class="sg-hero-metric">
+            <span class="sg-hero-metric-num">{{ summary.profile_score }}%</span>
+            <span class="sg-hero-metric-label">Score profil</span>
+          </div>
+          <div class="sg-hero-metric-sep"></div>
+          <div class="sg-hero-metric">
+            <span class="sg-hero-metric-num sg-num-green">{{ summary.matching_offres }}</span>
+            <span class="sg-hero-metric-label">Offres compatibles</span>
+          </div>
+          <div class="sg-hero-metric-sep"></div>
+          <div class="sg-hero-metric">
+            <span class="sg-hero-metric-num sg-num-orange">{{ summary.competences_manquantes_total }}</span>
+            <span class="sg-hero-metric-label">Competences a travailler</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="sg-state sg-state-loading" *ngIf="loading">
+        <div class="sg-state-icon"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+        <div>
+          <strong>Analyse Skill Gap en cours...</strong>
+          <p>Nous comparons votre profil avec les offres de stage publiees.</p>
+        </div>
+      </div>
+
+      <div class="sg-state sg-state-error" *ngIf="error && !loading">
+        <div class="sg-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <strong>Erreur de chargement</strong>
+          <p>{{ error }}</p>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!loading && !error">
+        <div class="sg-summary-grid">
+          <article class="sg-summary-card">
+            <div class="sg-summary-icon sg-icon-plum"><i class="fa-solid fa-user-graduate"></i></div>
+            <div>
+              <div class="sg-summary-value">{{ summary.competences_total }}</div>
+              <div class="sg-summary-label">Competences detectees</div>
+            </div>
+          </article>
+
+          <article class="sg-summary-card">
+            <div class="sg-summary-icon sg-icon-green"><i class="fa-solid fa-bullseye"></i></div>
+            <div>
+              <div class="sg-summary-value">{{ summary.matching_score }}%</div>
+              <div class="sg-summary-label">Score moyen de matching</div>
+            </div>
+          </article>
+
+          <article class="sg-summary-card">
+            <div class="sg-summary-icon sg-icon-rose"><i class="fa-solid fa-briefcase"></i></div>
+            <div>
+              <div class="sg-summary-value">{{ summary.matching_offres }}</div>
+              <div class="sg-summary-label">Offres deja accessibles</div>
+            </div>
+          </article>
+
+          <article class="sg-summary-card">
+            <div class="sg-summary-icon sg-icon-orange"><i class="fa-solid fa-rocket"></i></div>
+            <div>
+              <div class="sg-summary-value">{{ summary.offres_bloquees }}</div>
+              <div class="sg-summary-label">Offres a debloquer</div>
+            </div>
+          </article>
+        </div>
+
+        <p class="sg-note" *ngIf="note">
+          <i class="fa-solid fa-circle-info"></i>
+          {{ note }}
+        </p>
+
+        <div class="sg-grid">
+          <section class="sg-panel">
+            <div class="sg-panel-head">
+              <div>
+                <span class="sg-panel-kicker">Profil actuel</span>
+                <h2 class="sg-panel-title">Competences maitrisees</h2>
+              </div>
+              <span class="sg-panel-badge">{{ masteredSkills.length }}</span>
+            </div>
+
+            <div class="sg-skills-list sg-scroll-list" *ngIf="masteredSkills.length > 0; else noSkills">
+              <article class="sg-skill-card" *ngFor="let skill of masteredSkills; trackBy: trackSkill">
+                <div class="sg-skill-top">
+                  <div>
+                    <strong>{{ skill.name }}</strong>
+                    <span>{{ skill.source === 'competence' ? 'Depuis competences' : 'Depuis profil' }}</span>
+                  </div>
+                  <span class="sg-skill-level">{{ skill.level }}%</span>
+                </div>
+                <div class="sg-progress">
+                  <div class="sg-progress-fill" [style.width]="skill.level + '%'"></div>
+                </div>
+                <span class="sg-priority-pill" [ngClass]="getPriorityClass(skill.priority)">
+                  {{ getPriorityLabel(skill.priority) }}
+                </span>
+              </article>
+            </div>
+
+            <ng-template #noSkills>
+              <div class="sg-empty-box">
+                <i class="fa-solid fa-code"></i>
+                <p>Ajoutez vos competences dans votre profil pour lancer une analyse plus precise.</p>
+              </div>
+            </ng-template>
+          </section>
+
+          <section class="sg-panel">
+            <div class="sg-panel-head">
+              <div>
+                <span class="sg-panel-kicker">Opportunites</span>
+                <h2 class="sg-panel-title">Competences a developper</h2>
+              </div>
+              <span class="sg-panel-badge sg-badge-danger">{{ missingSkills.length }}</span>
+            </div>
+
+            <div class="sg-gap-list sg-scroll-list" *ngIf="missingSkills.length > 0; else noGaps">
+              <article class="sg-gap-card" *ngFor="let skill of missingSkills; trackBy: trackMissingSkill">
+                <div class="sg-gap-top">
+                  <div>
+                    <strong>{{ skill.name }}</strong>
+                    <span>{{ skill.unlocks_offres }} offre(s) a debloquer</span>
+                  </div>
+                  <span class="sg-priority-pill" [ngClass]="getPriorityClass(skill.priority)">
+                    {{ getPriorityLabel(skill.priority) }}
+                  </span>
+                </div>
+
+                <div class="sg-gap-stats">
+                  <div>
+                    <small>Actuel</small>
+                    <strong>{{ skill.current_level }}%</strong>
+                  </div>
+                  <div>
+                    <small>Cible</small>
+                    <strong>{{ skill.target_level }}%</strong>
+                  </div>
+                  <div>
+                    <small>Manque</small>
+                    <strong>+{{ skill.gap }}%</strong>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <ng-template #noGaps>
+              <div class="sg-empty-box">
+                <i class="fa-solid fa-circle-check"></i>
+                <p>Aucun gap critique detecte pour le moment. Votre profil est deja bien aligne.</p>
+              </div>
+            </ng-template>
+          </section>
+        </div>
+
+        <div class="sg-grid sg-grid-bottom">
+          <section class="sg-panel">
+            <div class="sg-panel-head">
+              <div>
+                <span class="sg-panel-kicker">Plan d'action</span>
+                <h2 class="sg-panel-title">Recommandations prioritaires</h2>
+              </div>
+            </div>
+
+            <div class="sg-reco-list sg-scroll-list" *ngIf="recommendations.length > 0; else noReco">
+              <article class="sg-reco-item" *ngFor="let recommendation of recommendations">
+                <div class="sg-reco-marker" [ngClass]="getPriorityClass(recommendation.priority)"></div>
+                <div class="sg-reco-body">
+                  <div class="sg-reco-title">{{ recommendation.skill }}</div>
+                  <p>{{ recommendation.action }}</p>
+                  <div class="sg-reco-meta">
+                    <span>+{{ recommendation.unlocks_offres }} offre(s)</span>
+                    <span>{{ recommendation.current_level }}% -> {{ recommendation.target_level }}%</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <ng-template #noReco>
+              <div class="sg-empty-box">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <p>Ajoutez plus d'offres ou de competences pour obtenir des recommandations detaillees.</p>
+              </div>
+            </ng-template>
+          </section>
+
+          <section class="sg-panel">
+            <div class="sg-panel-head">
+              <div>
+                <span class="sg-panel-kicker">Marche</span>
+                <h2 class="sg-panel-title">Competences les plus demandees</h2>
+              </div>
+            </div>
+
+            <div class="sg-market-list sg-scroll-list" *ngIf="marketSkills.length > 0; else noMarket">
+              <article class="sg-market-item" *ngFor="let skill of marketSkills">
+                <div class="sg-market-head">
+                  <strong>{{ skill.name }}</strong>
+                  <span>{{ skill.share }}%</span>
+                </div>
+                <div class="sg-progress sg-progress-soft">
+                  <div class="sg-progress-fill sg-progress-fill-market" [style.width]="skill.share + '%'"></div>
+                </div>
+                <small>{{ skill.offres_count }} offre(s) publiee(s)</small>
+              </article>
+            </div>
+
+            <ng-template #noMarket>
+              <div class="sg-empty-box">
+                <i class="fa-solid fa-chart-column"></i>
+                <p>Pas assez d'offres publiees pour afficher des tendances solides.</p>
+              </div>
+            </ng-template>
+          </section>
+        </div>
+
+        <section class="sg-panel sg-offers-panel">
+          <div class="sg-panel-head">
+            <div>
+              <span class="sg-panel-kicker">Offres analysees</span>
+              <h2 class="sg-panel-title">Vos meilleurs matchs</h2>
+            </div>
+          </div>
+
+          <div class="sg-offers-list sg-scroll-list sg-scroll-list-tall" *ngIf="offerMatches.length > 0; else noOffers">
+            <article class="sg-offer-card" *ngFor="let offer of offerMatches; trackBy: trackOffer">
+              <div class="sg-offer-top">
+                <div>
+                  <h3>{{ offer.titre }}</h3>
+                  <p>
+                    <span>{{ offer.entreprise || 'Entreprise' }}</span>
+                    <span *ngIf="offer.lieu">· {{ offer.lieu }}</span>
+                    <span *ngIf="offer.type_stage">· {{ offer.type_stage }}</span>
+                  </p>
+                </div>
+
+                <div class="sg-offer-score" [ngClass]="getScoreClass(offer.score)">
+                  {{ offer.score }}%
+                </div>
+              </div>
+
+              <div class="sg-chip-row">
+                <span class="sg-chip sg-chip-good" *ngFor="let skill of offer.matched_skills">
+                  <i class="fa-solid fa-check"></i>
+                  {{ skill }}
+                </span>
+                <span class="sg-chip sg-chip-miss" *ngFor="let skill of offer.missing_skills">
+                  <i class="fa-solid fa-plus"></i>
+                  {{ skill }}
+                </span>
+              </div>
+
+              <div class="sg-offer-footer">
+                <span class="sg-application-state" *ngIf="offer.already_applied">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  Candidature deja envoyee
+                </span>
+                <span class="sg-application-state sg-state-muted" *ngIf="!offer.already_applied">
+                  <i class="fa-solid fa-compass"></i>
+                  Offre a explorer
+                </span>
+
+                <a routerLink="/offres" class="sg-offer-link">
+                  Voir les offres
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <ng-template #noOffers>
+            <div class="sg-empty-box">
+              <i class="fa-solid fa-briefcase"></i>
+              <p>Aucune offre publiee disponible pour analyser votre skill gap.</p>
+            </div>
+          </ng-template>
+        </section>
+      </ng-container>
+    </div>
+  </main>
+</div>
+
+
+

@@ -1,0 +1,118 @@
+<!-- admin-login.html -->
+<div class="al-page">
+
+  <!-- ── Left: full-bleed photo + overlay text ── -->
+  <div class="al-left">
+    <div class="al-photo-overlay"></div>
+    <div class="al-left-content">
+      <div class="al-brand">
+        <img src="/assets/images/logoofficiel.png" alt="StageLink" class="al-brand-image">
+      </div>
+      <h1 class="al-tagline">
+        Gérez vos données,<br/>
+        pilotez les performances,<br/>
+        et gardez le contrôle —<br/>
+        <span>en toute sécurité.</span>
+      </h1>
+    </div>
+  </div>
+
+  <!-- ── Right: login card ── -->
+  <div class="al-right">
+    <div class="al-card">
+
+      <div class="al-card-header">
+        <h2 class="al-card-title">Bonjour, administrateur</h2>
+        <p class="al-card-sub">Accès réservé à l'équipe StageLink</p>
+      </div>
+
+      <!-- Error -->
+      <div class="al-error" *ngIf="error" role="alert">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        {{ error }}
+      </div>
+
+      <form class="al-form" (ngSubmit)="login()" novalidate>
+
+        <!-- Email -->
+        <div class="al-field">
+          <label class="al-label" for="al-email">Email *</label>
+          <input
+            id="al-email"
+            type="email"
+            class="al-input"
+            [(ngModel)]="form.email"
+            name="email"
+            placeholder="admin@stagelink.tn"
+            required
+            autocomplete="email"
+          />
+        </div>
+
+        <!-- Password -->
+        <div class="al-field">
+          <label class="al-label" for="al-password">Mot de passe *</label>
+          <div class="al-input-wrap">
+            <input
+              id="al-password"
+              [type]="showPassword ? 'text' : 'password'"
+              class="al-input"
+              [(ngModel)]="form.password"
+              name="password"
+              placeholder="••••••••••••"
+              required
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="al-eye-btn"
+              (click)="showPassword = !showPassword"
+              [attr.aria-label]="showPassword ? 'Masquer' : 'Afficher'"
+            >
+              <!-- Eye open -->
+              <svg *ngIf="!showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <!-- Eye off -->
+              <svg *ngIf="showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Options row -->
+        <div class="al-options">
+          <label class="al-remember">
+            <input type="checkbox" [(ngModel)]="rememberMe" name="remember"/>
+            <span class="al-checkbox"></span>
+            Se souvenir de moi
+          </label>
+          <a routerLink="/login" class="al-forgot">Mot de passe oublié ?</a>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="al-submit" [disabled]="loading">
+          <span *ngIf="!loading">Connexion admin</span>
+          <span *ngIf="loading" class="al-spinner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="al-spin">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+            </svg>
+            Connexion…
+          </span>
+        </button>
+
+      </form>
+
+      <div class="al-footer">
+        <span>Pas de compte admin ?</span>
+        <a routerLink="/login" class="al-footer-link">Retour connexion</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

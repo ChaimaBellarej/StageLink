@@ -1,0 +1,60 @@
+<div class="notif-wrapper" [class.active]="isOpen">
+  <button class="bell-btn" type="button" (click)="toggleDropdown($event)" [attr.data-count]="unreadCount$ | async">
+    <i class="fas fa-bell"></i>
+    <span class="badge" *ngIf="((unreadCount$ | async) ?? 0) > 0">{{ unreadCount$ | async }}</span>
+  </button>
+
+  <div class="notif-dropdown shadow-lg" *ngIf="isOpen">
+    <div class="notif-header">
+      <h3>Notifications</h3>
+      <button class="mark-all-btn" type="button" (click)="markAllRead($event)">Tout marquer comme lu</button>
+    </div>
+
+    <div class="notif-body">
+      <div *ngIf="loading" class="loader">
+        <div class="spinner"></div>
+      </div>
+      
+      <div *ngIf="!loading && notifications.length === 0" class="empty-notif">
+        <i class="fas fa-bell-slash"></i>
+        <p>Aucune notification</p>
+      </div>
+
+      <div class="notif-item" *ngFor="let item of notifications" [class.unread]="!item.is_read" (click)="handleNotifClick(item, $event)" [class.notif-review]="item.notification?.type?.name === 'nouvel_avis'">
+        
+        <!-- Avatar for reviews -->
+        <ng-container *ngIf="item.notification?.type?.name === 'nouvel_avis'; else defaultIcon">
+          <div class="notif-avatar-mini-wrap">
+            <img *ngIf="item.notification?.metadata?.etudiant_avatar; else initials" [src]="item.notification?.metadata?.etudiant_avatar" class="notif-avatar-mini" alt="avatar">
+            <ng-template #initials>
+              <div class="notif-avatar-mini-init">{{ item.notification?.metadata?.etudiant_name?.charAt(0) }}</div>
+            </ng-template>
+          </div>
+        </ng-container>
+
+        <ng-template #defaultIcon>
+          <div class="notif-icon" [style.background-color]="(item.notification?.type?.color || '#853953') + '20'" [style.color]="item.notification?.type?.color || '#853953'">
+            <i [class]="'fas fa-' + (item.notification?.type?.icon || 'bell')"></i>
+          </div>
+        </ng-template>
+
+        <div class="notif-content">
+          <div class="notif-title">{{ item.notification?.title }}</div>
+          
+          <!-- Stars for reviews in bell -->
+          <div class="notif-stars-mini" *ngIf="item.notification?.type?.name === 'nouvel_avis'">
+            <i class="fa-solid fa-star" *ngFor="let s of getStars(item.notification?.metadata?.note)" [class.filled]="s === 1"></i>
+          </div>
+
+          <div class="notif-text">{{ item.notification?.content }}</div>
+          <div class="notif-time">{{ item.created_at | date:'short' }}</div>
+        </div>
+        <div class="unread-dot" *ngIf="!item.is_read"></div>
+      </div>
+    </div>
+
+    <div class="notif-footer">
+      <a href="" (click)="openNotificationsPage($event)">Voir toutes les notifications</a>
+    </div>
+  </div>
+</div>

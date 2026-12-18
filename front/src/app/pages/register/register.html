@@ -1,0 +1,420 @@
+<!-- register.html -->
+<div class="rp">
+
+  <!-- ══════════════════════════════════════════
+       LEFT PANEL — Dark immersive showcase
+  ══════════════════════════════════════════ -->
+  <div class="rp-left">
+
+    <!-- Ambient orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Grid texture -->
+    <div class="rp-grid"></div>
+
+    <!-- Logo -->
+    <a routerLink="/" class="rp-logo">
+      <img src="/assets/images/white.png" alt="StageLink" class="rp-logo-image">
+    </a>
+
+    <!-- Hero text -->
+    <div class="rp-hero">
+      <div class="rp-hero-tag">
+        <span class="rp-pulse"></span>
+        +1 200 étudiants · 350 entreprises
+      </div>
+      <h1 class="rp-hero-title">
+        Votre carrière<br/>
+        commence <em>ici</em>
+      </h1>
+      <p class="rp-hero-sub">
+        Matching intelligent · Skill Gap · ATS · Badges
+      </p>
+    </div>
+
+    <!-- 3D Floating cards scene -->
+    <div class="rp-scene">
+
+      <!-- Main matching card -->
+      <div class="rp-card rp-card-main">
+        <div class="rpc-header">
+          <div class="rpc-avatar">S</div>
+          <div>
+            <div class="rpc-name">Sarah Ben Ali</div>
+            <div class="rpc-role">Master GL · EPI Digital</div>
+          </div>
+          <div class="rpc-badge">🔗 Actif</div>
+        </div>
+        <div class="rpc-score-row">
+          <span class="rpc-score-label">Matching Score</span>
+          <span class="rpc-score-num">87<sup>%</sup></span>
+        </div>
+        <div class="rpc-bar">
+          <div class="rpc-bar-fill"></div>
+        </div>
+        <div class="rpc-skills">
+          <span class="rpc-skill on">Laravel</span>
+          <span class="rpc-skill on">MySQL</span>
+          <span class="rpc-skill on">Angular</span>
+          <span class="rpc-skill">Docker</span>
+        </div>
+      </div>
+
+      <!-- Floating mini cards -->
+      <div class="rp-chip rp-chip-1">
+        <i class="fa-solid fa-trophy"></i>
+        Top Candidat
+      </div>
+      <div class="rp-chip rp-chip-2">
+        <i class="fa-solid fa-bullseye"></i>
+        4 offres recommandées
+      </div>
+      <div class="rp-chip rp-chip-3">
+        <i class="fa-solid fa-circle-check"></i>
+        Profil complété
+      </div>
+
+      <!-- Notification card -->
+      <div class="rp-notif">
+        <div class="rp-notif-dot"></div>
+        <div>
+          <div class="rp-notif-title">Nouvelle offre PFE</div>
+          <div class="rp-notif-sub">TechStart · Tunis · il y a 2 min</div>
+        </div>
+        <span class="rp-notif-score">94%</span>
+      </div>
+
+    </div>
+
+    <!-- Bottom stats -->
+    <div class="rp-stats">
+      <div class="rp-stat">
+        <span class="rp-stat-n">1 200</span>
+        <span class="rp-stat-l">Étudiants</span>
+      </div>
+      <div class="rp-stat-div"></div>
+      <div class="rp-stat">
+        <span class="rp-stat-n">350</span>
+        <span class="rp-stat-l">Entreprises</span>
+      </div>
+      <div class="rp-stat-div"></div>
+      <div class="rp-stat">
+        <span class="rp-stat-n">94%</span>
+        <span class="rp-stat-l">Satisfaction</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       RIGHT PANEL — Form
+  ══════════════════════════════════════════ -->
+  <div class="rp-right">
+    <div class="rp-form-wrap">
+
+      <!-- Mobile logo -->
+      <a routerLink="/" class="rp-logo rp-logo-mobile">
+        <img src="/assets/images/white.png" alt="StageLink" class="rp-logo-image">
+      </a>
+
+      <!-- Heading -->
+      <div class="rp-heading">
+        <h2 class="rp-title">Créer votre compte</h2>
+    
+      </div>
+
+      <!-- Role selector -->
+      <div class="rp-roles">
+        <label class="rp-role-card" [class.active]="selectedRole==='etudiant'">
+          <input type="radio" name="role" value="etudiant"
+                 (change)="selectedRole='etudiant'" hidden/>
+          <div class="rp-role-icon">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div class="rp-role-label">Étudiant</div>
+        
+          <div class="rp-role-check">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </label>
+
+        <label class="rp-role-card" [class.active]="selectedRole==='entreprise'">
+          <input type="radio" name="role" value="entreprise"
+                 (change)="selectedRole='entreprise'" hidden/>
+          <div class="rp-role-icon">
+            <i class="fa-solid fa-building"></i>
+          </div>
+          <div class="rp-role-label">Entreprise</div>
+      
+          <div class="rp-role-check">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </label>
+      </div>
+
+      <!-- Form Container -->
+      <ng-container *ngIf="!success">
+        <form class="rp-form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Row: Nom -->
+        <div class="rp-field rp-anim-1">
+          <label class="rp-label">{{ selectedRole === 'entreprise' ? 'Nom de l\'entreprise' : 'Nom complet' }}</label>
+          <div class="rp-input-wrap" [class.has-value]="!!form.name">
+            <i
+              class="fa-solid rp-input-icon"
+              [class.is-active]="!!form.name"
+              [class.fa-user]="selectedRole === 'etudiant'"
+              [class.fa-building]="selectedRole === 'entreprise'"></i>
+            <input type="text" class="rp-input" 
+                   [placeholder]="selectedRole === 'entreprise' ? 'Nom de votre entreprise' : 'Votre nom complet'"
+                   [(ngModel)]="form.name" name="name"/>
+          </div>
+        </div>
+
+        <div class="rp-field rp-anim-2">
+          <label class="rp-label">Adresse email</label>
+          <div class="rp-input-wrap" [class.has-value]="!!form.email">
+            <i class="fa-solid fa-envelope rp-input-icon" [class.is-active]="!!form.email"></i>
+            <input type="email" class="rp-input" placeholder="ex : jean.dupont@email.com"
+                   [(ngModel)]="form.email" name="email"/>
+          </div>
+        </div>
+
+        <!-- ÉTUDIANT fields -->
+        <ng-container *ngIf="selectedRole==='etudiant'">
+          <div class="rp-field rp-anim-3">
+            <label class="rp-label">Université</label>
+            <div class="rp-input-wrap" [class.has-value]="!!form.university">
+              <i class="fa-solid fa-school rp-input-icon" [class.is-active]="!!form.university"></i>
+              <select class="rp-input rp-select" [(ngModel)]="form.university" name="university">
+                <option value="" disabled selected>Choisir une université</option>
+                <option>Université de Tunis El Manar</option>
+                <option>Université de Carthage</option>
+                <option>Université de Tunis</option>
+                <option>Université de la Manouba</option>
+                <option>Université de Sousse</option>
+                <option>Université de Monastir</option>
+                <option>Université de Sfax</option>
+                <option>Université de Gabès</option>
+                <option>EPI Digital School (Sousse)</option>
+                <option>ESPRIT</option>
+                <option>INSAT</option>
+                <option>ENSI</option>
+                <option>ENIT</option>
+                <option>SUP'COM</option>
+                <option>IHEC Carthage</option>
+                <option>ISG Tunis</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rp-row">
+            <div class="rp-field rp-anim-4">
+              <label class="rp-label">Filière</label>
+              <div class="rp-input-wrap" [class.has-value]="!!form.field_of_study">
+                <i class="fa-solid fa-code rp-input-icon" [class.is-active]="!!form.field_of_study"></i>
+                <select class="rp-input rp-select" [(ngModel)]="form.field_of_study" name="field_of_study">
+                  <option value="" disabled selected>Choisir une filière</option>
+                  <option>Génie Logiciel & Systèmes d'Information</option>
+                  <option>Informatique de Gestion (LMSG)</option>
+                  <option>Réseaux et Télécommunications</option>
+                  <option>Business Intelligence & Big Data</option>
+                  <option>Intelligence Artificielle & Data Science</option>
+                  <option>Cybersécurité & Cloud Computing</option>
+                  <option>Marketing Digital & E-Commerce</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+            </div>
+            <div class="rp-field rp-anim-4">
+              <label class="rp-label">Niveau</label>
+              <div class="rp-input-wrap" [class.has-value]="!!form.level">
+                <i class="fa-solid fa-layer-group rp-input-icon" [class.is-active]="!!form.level"></i>
+                <select class="rp-input rp-select"
+                        [(ngModel)]="form.level" name="level">
+                  <option value="" disabled selected>Choisir</option>
+                  <option>Licence 1</option>
+                  <option>Licence 2</option>
+                  <option>Licence 3</option>
+                  <option>Master 1</option>
+                  <option>Master 2</option>
+                  <option>Ingénieur</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="rp-field rp-anim-5">
+            <label class="rp-label">Ville</label>
+            <div class="rp-input-wrap" [class.has-value]="!!form.city">
+              <i class="fa-solid fa-location-dot rp-input-icon" [class.is-active]="!!form.city"></i>
+              <select class="rp-input rp-select" [(ngModel)]="form.city" name="city_student">
+                <option value="" disabled selected>Choisir une ville</option>
+                <option>Tunis</option>
+                <option>Ariana</option>
+                <option>Ben Arous</option>
+                <option>Manouba</option>
+                <option>Sousse</option>
+                <option>Monastir</option>
+                <option>Mahdia</option>
+                <option>Sfax</option>
+                <option>Nabeul</option>
+                <option>Bizerte</option>
+                <option>Gabès</option>
+                <option>Gafsa</option>
+                <option>Kairouan</option>
+                <option>Tozeur</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- ENTREPRISE fields -->
+        <ng-container *ngIf="selectedRole==='entreprise'">
+          <div class="rp-field rp-anim-3">
+            <label class="rp-label">Matricule Fiscale</label>
+            <div class="rp-input-wrap" [class.has-value]="!!form.matricule_fiscale">
+              <i class="fa-solid fa-file-invoice rp-input-icon" [class.is-active]="!!form.matricule_fiscale"></i>
+              <input type="text" class="rp-input" placeholder="ex : 1234567/A/M/000"
+                     [(ngModel)]="form.matricule_fiscale" name="matricule_fiscale"/>
+            </div>
+          </div>
+          <div class="rp-row">
+            <div class="rp-field rp-anim-4">
+              <label class="rp-label">Secteur</label>
+              <div class="rp-input-wrap" [class.has-value]="!!form.sector">
+                <i class="fa-solid fa-industry rp-input-icon" [class.is-active]="!!form.sector"></i>
+                <select class="rp-input rp-select"
+                        [(ngModel)]="form.sector" name="sector">
+                  <option value="" disabled selected>Secteur</option>
+                  <option>Startup</option>
+                  <option>SSII</option>
+                  <option>Agence Web</option>
+                  <option>Entreprise IT</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+            </div>
+            <div class="rp-field rp-anim-4">
+              <label class="rp-label">Ville</label>
+              <div class="rp-input-wrap" [class.has-value]="!!form.city">
+                <i class="fa-solid fa-location-dot rp-input-icon" [class.is-active]="!!form.city"></i>
+                <select class="rp-input rp-select" [(ngModel)]="form.city" name="city">
+                  <option value="" disabled selected>Choisir une ville</option>
+                  <option>Tunis</option>
+                  <option>Ariana</option>
+                  <option>Ben Arous</option>
+                  <option>Manouba</option>
+                  <option>Sousse</option>
+                  <option>Monastir</option>
+                  <option>Mahdia</option>
+                  <option>Sfax</option>
+                  <option>Nabeul</option>
+                  <option>Bizerte</option>
+                  <option>Gabès</option>
+                  <option>Gafsa</option>
+                  <option>Kairouan</option>
+                  <option>Tozeur</option>
+                  <option>Autre</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Password row -->
+        <div class="rp-row">
+          <div class="rp-field rp-anim-5">
+            <label class="rp-label">Mot de passe</label>
+            <div class="rp-input-wrap" [class.has-value]="!!form.password">
+              <i class="fa-solid fa-lock rp-input-icon" [class.is-active]="!!form.password"></i>
+              <input [type]="showPwd ? 'text' : 'password'"
+                     class="rp-input" placeholder="Min. 8 caractères"
+                     [(ngModel)]="form.password" name="password"/>
+              <button type="button" class="rp-eye" (click)="showPwd=!showPwd">
+                <i [class]="showPwd ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+              </button>
+            </div>
+            <!-- Strength bar -->
+            <div class="rp-strength" *ngIf="form.password">
+              <div class="rp-strength-bar">
+                <div class="rp-strength-fill"
+                     [style.width]="pwdStrength+'%'"
+                     [class]="'strength-'+pwdLevel"></div>
+              </div>
+              <span class="rp-strength-label">{{pwdLabel}}</span>
+            </div>
+          </div>
+
+          <div class="rp-field rp-anim-5">
+            <label class="rp-label">Confirmer</label>
+            <div class="rp-input-wrap" [class.has-value]="!!form.password_confirmation">
+              <i class="fa-solid fa-lock rp-input-icon" [class.is-active]="!!form.password_confirmation"></i>
+              <input [type]="showPwd2 ? 'text' : 'password'"
+                     class="rp-input" placeholder="Répéter"
+                     [(ngModel)]="form.password_confirmation"
+                     name="password_confirmation"/>
+              <button type="button" class="rp-eye" (click)="showPwd2=!showPwd2">
+                <i [class]="showPwd2 ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="rp-error" *ngIf="errorMsg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          {{ errorMsg }}
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="rp-submit" [class.loading]="loading">
+          <span class="rp-submit-inner" *ngIf="!loading">
+            Créer mon compte
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+          <span class="rp-submit-loader" *ngIf="loading">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            Création en cours…
+          </span>
+        </button>
+
+        <!-- Legal -->
+        <p class="rp-legal">
+          En créant un compte, vous acceptez nos
+          <a href="#">CGU</a> et notre <a href="#">Politique de confidentialité</a>.
+        </p>
+
+        </form>
+
+        <!-- Login link -->
+        <p class="rp-login-link">
+          Déjà un compte ?
+          <a routerLink="/login">Se connecter <i class="fa-solid fa-arrow-right"></i></a>
+        </p>
+      </ng-container>
+
+      <!-- Success View -->
+      <div class="rp-success" *ngIf="success">
+        <div class="rp-success-icon-wrap">
+          <i class="fa-solid fa-circle-check"></i>
+          <div class="rp-success-ring"></div>
+        </div>
+        <h3 class="rp-success-title">Compte créé avec succès !</h3>
+        <p class="rp-success-text">
+          Votre compte a été créé. Vous allez être redirigé vers la page de connexion dans <strong>{{countdown}}</strong> secondes...
+        </p>
+        <button class="rp-submit mt-4" routerLink="/login">
+          <span class="rp-submit-inner">Aller à la connexion <i class="fa-solid fa-arrow-right"></i></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+

@@ -1,0 +1,872 @@
+<!-- offres-list.html -->
+<div class="ol-root" [class.sidebar-collapsed]="sidebarCollapsed">
+
+  <!-- ════════════════════════════
+       SIDEBAR
+  ════════════════════════════ -->
+  <aside class="ol-sidebar" [class.is-mobile-open]="mobileSidebarOpen">
+    <div class="ol-sidebar-inner">
+
+      <div class="ol-sidebar-top">
+        <div class="ol-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ol-logo-image sidebar-shared-logo">
+        </div>
+
+        <button class="ol-collapse-btn" type="button" (click)="toggleSidebar()" title="Reduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="profilePhotoUrl; else offresSidebarInitials" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #offresSidebarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ currentUserName || 'Utilisateur' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+
+        <button type="button" class="ec-nav-item" (click)="goBack()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </button>
+
+        <a [routerLink]="role === 'etudiant' ? '/etudiant/profil' : '/'" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+
+        <a routerLink="/offres" class="ec-nav-item active">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+
+        <a routerLink="/etudiant/messages" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button type="button" class="ec-nav-item ec-nav-logout" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Déconnexion</span>
+        </button>
+      </nav>
+
+      <!-- Applied counter -->
+      <div class="ol-sb-applied" *ngIf="role === 'etudiant' && appliedOffreIds.size > 0">
+        <i class="fa-solid fa-paper-plane"></i>
+        <div>
+          <span class="ol-sb-applied-n">{{ appliedOffreIds.size }}</span>
+          candidature{{ appliedOffreIds.size > 1 ? 's' : '' }} envoyée{{ appliedOffreIds.size > 1 ? 's' : '' }}
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <!-- ════════════════════════════
+       MAIN
+  ════════════════════════════ -->
+  <main class="ol-main">
+
+    <app-student-topbar
+      parentLabel="Catalogue"
+      currentLabel="Offres de stage"
+      [profileName]="currentUserName"
+      [profilePhotoUrl]="profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+      <div studentTopbarActions class="ol-topbar-right">
+        <button class="ol-refresh-btn" (click)="loadOffres(true)"
+                [class.spinning]="loading" title="Actualiser">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button class="ol-back-btn" (click)="goBack()">
+          <i class="fa-solid fa-arrow-left"></i>
+          Dashboard
+        </button>
+      </div>
+    </app-student-topbar>
+
+    <div class="ol-content">
+
+      <!-- ── Hero ── -->
+      <div class="ol-hero ol-anim-1">
+        <div class="ol-hero-grid"></div>
+        <div class="ol-hero-orb ol-orb-1"></div>
+        <div class="ol-hero-orb ol-orb-2"></div>
+        <div class="ol-hero-orb ol-orb-3"></div>
+
+        <div class="ol-hero-left">
+          <div class="ol-hero-tag">
+            <span class="ol-hero-pulse"></span>
+            {{ offres.length }} offres disponibles
+          </div>
+          <h1 class="ol-hero-title">
+            Catalogue des <em>stages</em>
+          </h1>
+          <p class="ol-hero-sub">
+            Explorez toutes les opportunités de stage et postulez en un clic grâce au matching intelligent.
+          </p>
+        </div>
+
+        <!-- Hero counters -->
+        <div class="ol-hero-counters">
+          <div class="ol-hc">
+            <div class="ol-hc-n">{{ offres.length }}</div>
+            <div class="ol-hc-l">Offres totales</div>
+          </div>
+          <div class="ol-hc-sep"></div>
+          <div class="ol-hc">
+            <div class="ol-hc-n">{{ countByType('Stage PFE') }}</div>
+            <div class="ol-hc-l">PFE</div>
+          </div>
+          <div class="ol-hc-sep"></div>
+          <div class="ol-hc">
+            <div class="ol-hc-n">{{ countByType('Stage PFA') }}</div>
+            <div class="ol-hc-l">PFA</div>
+          </div>
+          <div class="ol-hc-sep"></div>
+          <div class="ol-hc">
+            <div class="ol-hc-n ol-hc-green">{{ appliedOffreIds.size }}</div>
+            <div class="ol-hc-l">Postulées</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Feedback messages ── -->
+      <div class="ol-state ol-state-info ol-anim-2" *ngIf="info && !loading">
+        <div class="ol-state-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <span>{{ info }}</span>
+        <button class="ol-state-close" (click)="info=''"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="ol-state ol-state-error ol-anim-2" *ngIf="error && !loading">
+        <div class="ol-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <span>{{ error }}</span>
+        <button class="ol-state-close" (click)="error=''"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="ol-state ol-state-loading ol-anim-2" *ngIf="loading">
+        <div class="ol-state-icon"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+        <span>Chargement des offres…</span>
+      </div>
+
+      <!-- ── Toolbar Premium ── -->
+      <div class="ol-toolbar-premium ol-anim-2" *ngIf="!loading && offres.length > 0">
+        
+        <!-- Main Search Bar -->
+        <div class="ol-search-main">
+          <div class="ol-search-input-group">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" 
+                   placeholder="Rechercher un titre, entreprise, ville, technologie…"
+                   [(ngModel)]="searchQuery" (ngModelChange)="applyFilters()"/>
+            <button class="ol-search-clear" *ngIf="searchQuery" (click)="searchQuery=''; applyFilters()">
+              <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+          </div>
+          
+          <div class="ol-search-divider"></div>
+          
+          <div class="ol-search-select-group" *ngIf="villeOptions.length > 1">
+            <i class="fa-solid fa-location-dot"></i>
+            <select [ngModel]="filters.ville" (ngModelChange)="setVilleFilter($event)">
+              <option value="all">Toutes les villes</option>
+              <option *ngFor="let ville of villeOptions.slice(1)" [value]="ville">{{ ville }}</option>
+            </select>
+          </div>
+
+          <div class="ol-search-divider" *ngIf="villeOptions.length > 1 && skillOptions.length > 1"></div>
+
+          <div class="ol-search-select-group" *ngIf="skillOptions.length > 1">
+            <i class="fa-solid fa-code"></i>
+            <select [ngModel]="skillSearchQuery || 'all'" (ngModelChange)="setSkillFilter($event)">
+              <option value="all">Toutes les technologies</option>
+              <option *ngFor="let skill of skillOptions.slice(1)" [value]="skill">{{ skill }}</option>
+            </select>
+          </div>
+          
+          <button class="ol-search-action-btn" (click)="resetFilters()" title="Réinitialiser">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+
+        <!-- Secondary Filter Row -->
+        <div class="ol-filter-row">
+          <div class="ol-quick-filters">
+            <button class="ol-filter-chip" [class.active]="filters.type_stage === 'all'" (click)="setTypeFilter('all')">
+              Tous <span class="count">{{ offres.length }}</span>
+            </button>
+            <button class="ol-filter-chip" [class.active]="filters.type_stage === 'Stage PFE'" (click)="setTypeFilter('Stage PFE')">
+              <i class="fa-solid fa-graduation-cap"></i> PFE
+            </button>
+            <button class="ol-filter-chip" [class.active]="filters.type_stage === 'Stage PFA'" (click)="setTypeFilter('Stage PFA')">
+              <i class="fa-solid fa-book-open"></i> PFA
+            </button>
+            <button class="ol-filter-chip" [class.active]="filters.type_stage === 'Stage d\'été'" (click)="setTypeFilter('Stage d\'été')">
+              <i class="fa-solid fa-sun"></i> Été
+            </button>
+            <button class="ol-filter-chip ol-chip-applied" *ngIf="role === 'etudiant'" [class.active]="filters.applied" (click)="toggleAppliedFilter()">
+              <i class="fa-solid fa-paper-plane"></i> Postulées
+            </button>
+          </div>
+
+          <div class="ol-filter-actions">
+            <div class="ol-sort-dropdown-premium">
+              <i class="fa-solid fa-arrow-down-wide-short"></i>
+              <select [(ngModel)]="sortBy" (ngModelChange)="applyFilters()">
+                <option value="recent">Plus récentes</option>
+                <option value="alpha">A → Z</option>
+                <option value="deadline">Date limite</option>
+              </select>
+            </div>
+            
+            <div class="ol-view-switcher-premium">
+              <button [class.active]="viewMode==='grid'" (click)="viewMode='grid'" title="Grille"><i class="fa-solid fa-grip"></i></button>
+              <button [class.active]="viewMode==='list'" (click)="viewMode='list'" title="Liste"><i class="fa-solid fa-list-ul"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results count -->
+      <div class="ol-results-bar ol-anim-2" *ngIf="!loading && offres.length > 0">
+        <span>
+          <strong>{{ filtered.length }}</strong>
+          offre{{ filtered.length > 1 ? 's' : '' }} trouvée{{ filtered.length > 1 ? 's' : '' }}
+          <span *ngIf="hasActiveFilters()" class="ol-results-filtered"> · filtres actifs</span>
+        </span>
+        <button class="ol-results-reset" *ngIf="hasActiveFilters()" (click)="resetFilters()">
+          <i class="fa-solid fa-xmark"></i> Effacer les filtres
+        </button>
+      </div>
+
+      <!-- ════════ EMPTY STATE ════════ -->
+      <div class="ol-empty ol-anim-2" *ngIf="!loading && !error && offres.length === 0">
+        <div class="ol-empty-visual">
+          <div class="ol-empty-circle"><i class="fa-solid fa-briefcase"></i></div>
+          <div class="ol-empty-ring"></div>
+        </div>
+        <h2 class="ol-empty-title">Aucune offre disponible</h2>
+        <p class="ol-empty-sub">Les entreprises n'ont pas encore publié d'offres de stage.</p>
+        <button class="ol-empty-cta" (click)="loadOffres(true)">
+          <i class="fa-solid fa-rotate-right"></i> Actualiser
+        </button>
+      </div>
+
+      <!-- ════════ NO RESULTS ════════ -->
+      <div class="ol-empty ol-anim-2"
+           *ngIf="!loading && !error && offres.length > 0 && filtered.length === 0">
+        <div class="ol-empty-visual"></div>
+        <h2 class="ol-empty-title">Aucun résultat</h2>
+        <p class="ol-empty-sub">Aucune offre ne correspond à vos critères de recherche.</p>
+        <button class="ol-empty-cta" (click)="resetFilters(); searchQuery=''">
+          <i class="fa-solid fa-xmark"></i> Réinitialiser
+        </button>
+      </div>
+
+      <!-- ════════ GRID VIEW — ÉTUDIANT : 2 sections ════════ -->
+      <ng-container *ngIf="!loading && !error && filtered.length > 0 && viewMode==='grid' && role === 'etudiant'">
+
+        <!-- ── Section Recommandations ── -->
+        <section class="ol-section ol-anim-2" *ngIf="recommended.length > 0">
+          <div class="ol-section-header ol-section-recommended">
+            <div class="ol-section-title-wrap">
+              <div class="ol-section-icon">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <div>
+                <h2 class="ol-section-title">Recommandations pour vous</h2>
+                <p class="ol-section-sub">Score supérieur à {{ RECOMMENDATION_THRESHOLD }}% et toutes les compétences demandées sont déjà maîtrisées</p>
+              </div>
+            </div>
+            <span class="ol-section-count">{{ recommended.length }} offre{{ recommended.length > 1 ? 's' : '' }}</span>
+          </div>
+
+          <div class="ol-cards-grid ol-cards-recommended">
+            <article class="ol-card ol-card-recommended ol-anim-card"
+                     *ngFor="let o of recommended; let i = index"
+                     [style.animation-delay]="(i * 0.055) + 's'"
+                     [class.ol-card-applied]="hasApplied(o.id)">
+
+              <div class="ol-recommended-badge">
+                <i class="fa-solid fa-star"></i> Recommandé
+              </div>
+
+              <div class="ol-card-accent" [class]="'ac-' + getTypeClass(o.type_stage)"></div>
+
+              <div class="ol-card-header ol-card-header-recommended">
+                <div class="ol-card-logo" [style.background]="getCompanyColor(o)">
+                  {{ getCompanyInitial(o) }}
+                </div>
+                <div class="ol-card-meta ol-card-meta-recommended">
+                  <div class="ol-card-chip-row">
+                    <div class="ol-recommended-badge">
+                      <i class="fa-solid fa-star"></i> Recommandé
+                    </div>
+                    <div class="ol-card-type-badge" [class]="'type-' + getTypeClass(o.type_stage)">
+                      {{ o.type_stage || 'Stage' }}
+                    </div>
+                  </div>
+                  <div class="ol-card-company">
+                    <a [routerLink]="role === 'etudiant' && o.entreprise?.id ? ['/etudiant/entreprises', o.entreprise!.id] : null" 
+                       class="ol-company-link"
+                       (click)="$event.stopPropagation()">
+                      {{ o.entreprise?.name ?? 'Entreprise' }}
+                    </a>
+                  </div>
+                  <div class="ol-card-title-text">{{ o.titre }}</div>
+                </div>
+                <div class="ol-card-type-badge" [class]="'type-' + getTypeClass(o.type_stage)">
+                  {{ o.type_stage || 'Stage' }}
+                </div>
+              </div>
+
+              <p class="ol-card-desc">{{ truncate(o.description, 120) }}</p>
+
+              <div class="ol-card-tags">
+                <span class="ol-tag" *ngIf="o.lieu">
+                  <i class="fa-solid fa-location-dot"></i>
+                  {{ o.lieu }}
+                </span>
+                <span class="ol-tag ol-tag-deadline" *ngIf="o.date_limite">
+                  <i class="fa-regular fa-calendar"></i>
+                  {{ o.date_limite | date:'dd MMM yyyy' }}
+                </span>
+                <span class="ol-tag ol-tag-salary" *ngIf="o.remuneration">
+                  <i class="fa-solid fa-money-bill-wave"></i>
+                  {{ o.remuneration }} DT/mois
+                </span>
+              </div>
+
+              <div class="ol-card-skills" *ngIf="getRequiredSkillNames(o).length > 0">
+                <span class="ol-skill-tag" *ngFor="let s of getRequiredSkillNames(o).slice(0,4)" [class.ol-skill-missing]="isSkillMissing(o, s)">{{ s }}</span>
+                <span class="ol-skill-more" *ngIf="getRequiredSkillNames(o).length > 4">
+                  +{{ getRequiredSkillNames(o).length - 4 }}
+                </span>
+              </div>
+
+              <div class="ol-card-status-row">
+                <span class="ol-status" [class]="'st-' + o.statut">
+                  <i class="fa-solid fa-circle ol-status-dot"></i>
+                  {{ getStatutLabel(o.statut) }}
+                </span>
+                <span class="ol-applied-chip" *ngIf="hasApplied(o.id)">
+                  <i class="fa-solid fa-circle-check"></i>
+                  Postulée
+                </span>
+              </div>
+
+              <div class="ol-match-card ol-match-card-recommended" *ngIf="o.matching_score !== null && o.matching_score !== undefined">
+                <div class="ol-match-top">
+                  <div>
+                    <span class="ol-match-label">Compatibilité</span>
+                    <strong class="ol-match-score ol-match-score-big">{{ o.matching_score }}%</strong>
+                  </div>
+                  <span class="ol-match-badge" [ngClass]="getMatchingClass(o.matching_score)">
+                    {{ o.matching_label || 'Analyse' }}
+                  </span>
+                </div>
+                <div class="ol-match-bar ol-match-bar-lg">
+                  <span class="ol-match-bar-fill" [ngClass]="getMatchingClass(o.matching_score)" [style.width.%]="o.matching_score"></span>
+                </div>
+                <p class="ol-match-summary">{{ getMatchingHint(o) }}</p>
+              </div>
+
+              <div class="ol-card-footer">
+                <div class="ol-card-date">
+                  <i class="fa-regular fa-clock"></i>
+                  {{ getDaysRemaining(o.date_limite) }}
+                </div>
+                <div class="ol-card-actions">
+                  <a [routerLink]="['/offres', o.id]" class="ol-eye-btn" title="Voir les détails">
+                    <i class="fa-solid fa-eye"></i>
+                  </a>
+                  <button class="ol-apply-btn"
+                          [class.ol-apply-done]="hasApplied(o.id)"
+                          [disabled]="hasApplied(o.id)"
+                          (click)="apply(o)">
+                    <span *ngIf="!hasApplied(o.id)">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                      Détails & Postuler
+                    </span>
+                    <span *ngIf="hasApplied(o.id)">
+                      <i class="fa-solid fa-circle-check"></i>
+                      Déjà Postulée
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+            </article>
+          </div>
+        </section>
+
+        <!-- ── Section Autres offres ── -->
+        <section class="ol-section ol-anim-3">
+          <div class="ol-section-header ol-section-others" *ngIf="recommended.length > 0">
+            <div class="ol-section-title-wrap">
+              <div class="ol-section-icon ol-section-icon-others">
+                <i class="fa-solid fa-list-ul"></i>
+              </div>
+              <div>
+                <h2 class="ol-section-title">Autres offres disponibles</h2>
+                <p class="ol-section-sub">Explorez toutes les opportunités de stage</p>
+              </div>
+            </div>
+            <span class="ol-section-count ol-section-count-others">{{ others.length }} offre{{ others.length > 1 ? 's' : '' }}</span>
+          </div>
+
+          <div class="ol-cards-grid" *ngIf="others.length > 0">
+            <article class="ol-card ol-anim-card"
+                     *ngFor="let o of others; let i = index"
+                     [style.animation-delay]="(i * 0.055) + 's'"
+                     [class.ol-card-applied]="hasApplied(o.id)">
+
+              <div class="ol-card-accent" [class]="'ac-' + getTypeClass(o.type_stage)"></div>
+
+              <div class="ol-card-header">
+                <div class="ol-card-logo" [style.background]="getCompanyColor(o)">
+                  {{ getCompanyInitial(o) }}
+                </div>
+                <div class="ol-card-meta">
+                  <div class="ol-card-company">
+                    <a [routerLink]="role === 'etudiant' && o.entreprise?.id ? ['/etudiant/entreprises', o.entreprise!.id] : null" 
+                       class="ol-company-link"
+                       (click)="$event.stopPropagation()">
+                      {{ o.entreprise?.name ?? 'Entreprise' }}
+                    </a>
+                  </div>
+                  <div class="ol-card-title-text">{{ o.titre }}</div>
+                </div>
+                <div class="ol-card-type-badge" [class]="'type-' + getTypeClass(o.type_stage)">
+                  {{ o.type_stage || 'Stage' }}
+                </div>
+              </div>
+
+              <p class="ol-card-desc">{{ truncate(o.description, 120) }}</p>
+
+              <div class="ol-card-tags">
+                <span class="ol-tag" *ngIf="o.lieu">
+                  <i class="fa-solid fa-location-dot"></i>
+                  {{ o.lieu }}
+                </span>
+                <span class="ol-tag ol-tag-deadline" *ngIf="o.date_limite">
+                  <i class="fa-regular fa-calendar"></i>
+                  {{ o.date_limite | date:'dd MMM yyyy' }}
+                </span>
+                <span class="ol-tag ol-tag-salary" *ngIf="o.remuneration">
+                  <i class="fa-solid fa-money-bill-wave"></i>
+                  {{ o.remuneration }} DT/mois
+                </span>
+              </div>
+
+              <div class="ol-card-skills" *ngIf="getRequiredSkillNames(o).length > 0">
+                <span class="ol-skill-tag" *ngFor="let s of getRequiredSkillNames(o).slice(0,4)" [class.ol-skill-missing]="isSkillMissing(o, s)">{{ s }}</span>
+                <span class="ol-skill-more" *ngIf="getRequiredSkillNames(o).length > 4">
+                  +{{ getRequiredSkillNames(o).length - 4 }}
+                </span>
+              </div>
+
+              <div class="ol-card-status-row">
+                <span class="ol-status" [class]="'st-' + o.statut">
+                  <i class="fa-solid fa-circle ol-status-dot"></i>
+                  {{ getStatutLabel(o.statut) }}
+                </span>
+                <span class="ol-applied-chip" *ngIf="hasApplied(o.id)">
+                  <i class="fa-solid fa-circle-check"></i>
+                  Postulée
+                </span>
+              </div>
+
+              <div class="ol-match-card" *ngIf="o.matching_score !== null && o.matching_score !== undefined">
+                <div class="ol-match-top">
+                  <div>
+                    <span class="ol-match-label">Compatibilité</span>
+                    <strong class="ol-match-score">{{ o.matching_score }}%</strong>
+                  </div>
+                  <span class="ol-match-badge" [ngClass]="getMatchingClass(o.matching_score)">
+                    {{ o.matching_label || 'Analyse' }}
+                  </span>
+                </div>
+                <div class="ol-match-bar">
+                  <span class="ol-match-bar-fill" [ngClass]="getMatchingClass(o.matching_score)" [style.width.%]="o.matching_score"></span>
+                </div>
+                <p class="ol-match-summary">{{ getMatchingHint(o) }}</p>
+              </div>
+
+              <div class="ol-card-footer">
+                <div class="ol-card-date">
+                  <i class="fa-regular fa-clock"></i>
+                  {{ getDaysRemaining(o.date_limite) }}
+                </div>
+                <div class="ol-card-actions">
+                  <a [routerLink]="['/offres', o.id]" class="ol-eye-btn" title="Voir les détails">
+                    <i class="fa-solid fa-eye"></i>
+                  </a>
+                  <button class="ol-apply-btn"
+                          [class.ol-apply-done]="hasApplied(o.id)"
+                          [disabled]="hasApplied(o.id)"
+                          (click)="apply(o)">
+                    <span *ngIf="!hasApplied(o.id)">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                      Détails & Postuler
+                    </span>
+                    <span *ngIf="hasApplied(o.id)">
+                      <i class="fa-solid fa-circle-check"></i>
+                      Déjà Postulée
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+            </article>
+          </div>
+
+          <div class="ol-others-empty" *ngIf="others.length === 0 && recommended.length > 0">
+            <i class="fa-solid fa-circle-check"></i>
+            Toutes les offres disponibles vous sont recommandées !
+          </div>
+        </section>
+
+      </ng-container>
+
+      <!-- ════════ GRID VIEW — NON ÉTUDIANT ════════ -->
+      <div class="ol-cards-grid"
+           *ngIf="!loading && !error && filtered.length > 0 && viewMode==='grid' && role !== 'etudiant'">
+
+        <article class="ol-card ol-anim-card"
+                 *ngFor="let o of filtered; let i = index"
+                 [style.animation-delay]="(i * 0.055) + 's'"
+                 [class.ol-card-applied]="hasApplied(o.id)">
+
+          <div class="ol-card-accent" [class]="'ac-' + getTypeClass(o.type_stage)"></div>
+
+          <div class="ol-card-header">
+            <div class="ol-card-logo" [style.background]="getCompanyColor(o)">
+              {{ getCompanyInitial(o) }}
+            </div>
+            <div class="ol-card-meta">
+              <div class="ol-card-company">{{ o.entreprise?.name ?? 'Entreprise' }}</div>
+              <div class="ol-card-title-text">{{ o.titre }}</div>
+            </div>
+            <div class="ol-card-type-badge" [class]="'type-' + getTypeClass(o.type_stage)">
+              {{ o.type_stage || 'Stage' }}
+            </div>
+          </div>
+
+          <p class="ol-card-desc">{{ truncate(o.description, 120) }}</p>
+
+          <div class="ol-card-tags">
+            <span class="ol-tag" *ngIf="o.lieu">
+              <i class="fa-solid fa-location-dot"></i>
+              {{ o.lieu }}
+            </span>
+            <span class="ol-tag ol-tag-deadline" *ngIf="o.date_limite">
+              <i class="fa-regular fa-calendar"></i>
+              {{ o.date_limite | date:'dd MMM yyyy' }}
+            </span>
+            <span class="ol-tag ol-tag-salary" *ngIf="o.remuneration">
+              <i class="fa-solid fa-money-bill-wave"></i>
+              {{ o.remuneration }} DT/mois
+            </span>
+          </div>
+
+          <div class="ol-card-skills" *ngIf="getRequiredSkillNames(o).length > 0">
+            <span class="ol-skill-tag" *ngFor="let s of getRequiredSkillNames(o).slice(0,4)">{{ s }}</span>
+            <span class="ol-skill-more" *ngIf="getRequiredSkillNames(o).length > 4">
+              +{{ getRequiredSkillNames(o).length - 4 }}
+            </span>
+          </div>
+
+          <div class="ol-card-status-row">
+            <span class="ol-status" [class]="'st-' + o.statut">
+              <i class="fa-solid fa-circle ol-status-dot"></i>
+              {{ getStatutLabel(o.statut) }}
+            </span>
+          </div>
+
+          <div class="ol-card-footer">
+            <span class="ol-card-date">
+              <i class="fa-regular fa-clock"></i>
+              {{ getDaysRemaining(o.date_limite) }}
+            </span>
+            <a [routerLink]="['/offres', o.id]" class="ol-eye-btn" title="Voir les détails">
+              <i class="fa-solid fa-eye"></i>
+            </a>
+          </div>
+
+        </article>
+      </div>
+
+      <!-- ════════ LIST VIEW — ÉTUDIANT ════════ -->
+      <ng-container *ngIf="!loading && !error && filtered.length > 0 && viewMode==='list' && role === 'etudiant'">
+
+        <section class="ol-section ol-anim-2" *ngIf="recommended.length > 0">
+          <div class="ol-section-header ol-section-recommended">
+            <div class="ol-section-title-wrap">
+              <div class="ol-section-icon">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <div>
+                <h2 class="ol-section-title">Recommandations pour vous</h2>
+                <p class="ol-section-sub">Score supérieur à {{ RECOMMENDATION_THRESHOLD }}% et toutes les compétences demandées sont déjà maîtrisées</p>
+              </div>
+            </div>
+            <span class="ol-section-count">{{ recommended.length }} offre{{ recommended.length > 1 ? 's' : '' }}</span>
+          </div>
+
+          <div class="ol-list-view">
+            <div class="ol-list-header">
+              <span class="ol-lh-col ol-lh-title">Offre</span>
+              <span class="ol-lh-col ol-lh-company">Entreprise</span>
+              <span class="ol-lh-col ol-lh-location">Lieu</span>
+              <span class="ol-lh-col ol-lh-type">Type</span>
+              <span class="ol-lh-col ol-lh-deadline">Limite</span>
+              <span class="ol-lh-col ol-lh-action">Action</span>
+            </div>
+
+            <div class="ol-list-row ol-anim-card"
+                 *ngFor="let o of recommended; let i = index"
+                 [style.animation-delay]="(i * 0.04) + 's'"
+                 [class.ol-row-applied]="hasApplied(o.id)">
+              <div class="ol-lh-col ol-lh-title">
+                <div class="ol-list-logo" [style.background]="getCompanyColor(o)">
+                  {{ getCompanyInitial(o) }}
+                </div>
+                <div>
+                  <div class="ol-list-title">{{ o.titre }}</div>
+                  <div class="ol-list-sub">{{ truncate(o.description, 60) }}</div>
+                  <div class="ol-list-match-line" *ngIf="o.matching_score !== null && o.matching_score !== undefined">
+                    <span class="ol-list-match-chip" [ngClass]="getMatchingClass(o.matching_score)">{{ o.matching_score }}%</span>
+                    <span class="ol-list-match-text">{{ o.matching_label || 'Matching' }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ol-lh-col ol-lh-company">{{ o.entreprise?.name ?? '—' }}</div>
+              <div class="ol-lh-col ol-lh-location">
+                <i class="fa-solid fa-location-dot"></i> {{ o.lieu || '—' }}
+              </div>
+              <div class="ol-lh-col ol-lh-type">
+                <span class="ol-card-type-badge" [class]="'type-' + getTypeClass(o.type_stage)">
+                  {{ o.type_stage || 'Stage' }}
+                </span>
+              </div>
+              <div class="ol-lh-col ol-lh-deadline">
+                {{ o.date_limite ? (o.date_limite | date:'dd/MM/yy') : '—' }}
+              </div>
+              <div class="ol-lh-col ol-lh-action">
+                <a [routerLink]="['/offres', o.id]" class="ol-eye-btn ol-eye-sm" title="Voir les détails">
+                  <i class="fa-solid fa-eye"></i>
+                </a>
+                <button class="ol-apply-btn ol-apply-sm"
+                        [class.ol-apply-done]="hasApplied(o.id)"
+                        [disabled]="hasApplied(o.id) || submittingOffreId === o.id"
+                        (click)="apply(o)">
+                  <span *ngIf="!hasApplied(o.id) && submittingOffreId !== o.id">
+                    <i class="fa-solid fa-paper-plane"></i> Postuler
+                  </span>
+                  <span *ngIf="submittingOffreId === o.id">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                  </span>
+                  <span *ngIf="hasApplied(o.id) && submittingOffreId !== o.id">
+                    <i class="fa-solid fa-check"></i> Postulée
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ol-section ol-anim-3">
+          <div class="ol-section-header ol-section-others" *ngIf="recommended.length > 0">
+            <div class="ol-section-title-wrap">
+              <div class="ol-section-icon ol-section-icon-others">
+                <i class="fa-solid fa-list-ul"></i>
+              </div>
+              <div>
+                <h2 class="ol-section-title">Autres offres disponibles</h2>
+                <p class="ol-section-sub">Explorez toutes les opportunités de stage</p>
+              </div>
+            </div>
+            <span class="ol-section-count ol-section-count-others">{{ others.length }} offre{{ others.length > 1 ? 's' : '' }}</span>
+          </div>
+
+          <div class="ol-list-view" *ngIf="others.length > 0">
+            <div class="ol-list-header">
+              <span class="ol-lh-col ol-lh-title">Offre</span>
+              <span class="ol-lh-col ol-lh-company">Entreprise</span>
+              <span class="ol-lh-col ol-lh-location">Lieu</span>
+              <span class="ol-lh-col ol-lh-type">Type</span>
+              <span class="ol-lh-col ol-lh-deadline">Limite</span>
+              <span class="ol-lh-col ol-lh-action">Action</span>
+            </div>
+
+            <div class="ol-list-row ol-anim-card"
+                 *ngFor="let o of others; let i = index"
+                 [style.animation-delay]="(i * 0.04) + 's'"
+                 [class.ol-row-applied]="hasApplied(o.id)">
+              <div class="ol-lh-col ol-lh-title">
+                <div class="ol-list-logo" [style.background]="getCompanyColor(o)">
+                  {{ getCompanyInitial(o) }}
+                </div>
+                <div>
+                  <div class="ol-list-title">{{ o.titre }}</div>
+                  <div class="ol-list-sub">{{ truncate(o.description, 60) }}</div>
+                  <div class="ol-list-match-line" *ngIf="o.matching_score !== null && o.matching_score !== undefined">
+                    <span class="ol-list-match-chip" [ngClass]="getMatchingClass(o.matching_score)">{{ o.matching_score }}%</span>
+                    <span class="ol-list-match-text">{{ o.matching_label || 'Matching' }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ol-lh-col ol-lh-company">{{ o.entreprise?.name ?? '—' }}</div>
+              <div class="ol-lh-col ol-lh-location">
+                <i class="fa-solid fa-location-dot"></i> {{ o.lieu || '—' }}
+              </div>
+              <div class="ol-lh-col ol-lh-type">
+                <span class="ol-card-type-badge" [class]="'type-' + getTypeClass(o.type_stage)">
+                  {{ o.type_stage || 'Stage' }}
+                </span>
+              </div>
+              <div class="ol-lh-col ol-lh-deadline">
+                {{ o.date_limite ? (o.date_limite | date:'dd/MM/yy') : '—' }}
+              </div>
+              <div class="ol-lh-col ol-lh-action">
+                <a [routerLink]="['/offres', o.id]" class="ol-eye-btn ol-eye-sm" title="Voir les détails">
+                  <i class="fa-solid fa-eye"></i>
+                </a>
+                <button class="ol-apply-btn ol-apply-sm"
+                        [class.ol-apply-done]="hasApplied(o.id)"
+                        [disabled]="hasApplied(o.id) || submittingOffreId === o.id"
+                        (click)="apply(o)">
+                  <span *ngIf="!hasApplied(o.id) && submittingOffreId !== o.id">
+                    <i class="fa-solid fa-paper-plane"></i> Postuler
+                  </span>
+                  <span *ngIf="submittingOffreId === o.id">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                  </span>
+                  <span *ngIf="hasApplied(o.id) && submittingOffreId !== o.id">
+                    <i class="fa-solid fa-check"></i> Postulée
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ol-others-empty" *ngIf="others.length === 0 && recommended.length > 0">
+            <i class="fa-solid fa-circle-check"></i>
+            Toutes les offres disponibles vous sont recommandées !
+          </div>
+        </section>
+      </ng-container>
+
+      <!-- ════════ LIST VIEW — NON ÉTUDIANT ════════ -->
+      <div class="ol-list-view ol-anim-2"
+           *ngIf="!loading && !error && filtered.length > 0 && viewMode==='list' && role !== 'etudiant'">
+
+        <div class="ol-list-header">
+          <span class="ol-lh-col ol-lh-title">Offre</span>
+          <span class="ol-lh-col ol-lh-company">Entreprise</span>
+          <span class="ol-lh-col ol-lh-location">Lieu</span>
+          <span class="ol-lh-col ol-lh-type">Type</span>
+          <span class="ol-lh-col ol-lh-deadline">Limite</span>
+          <span class="ol-lh-col ol-lh-action">Action</span>
+        </div>
+
+        <div class="ol-list-row ol-anim-card"
+             *ngFor="let o of filtered; let i = index"
+             [style.animation-delay]="(i * 0.04) + 's'"
+             [class.ol-row-applied]="hasApplied(o.id)">
+
+          <div class="ol-lh-col ol-lh-title">
+            <div class="ol-list-logo" [style.background]="getCompanyColor(o)">
+              {{ getCompanyInitial(o) }}
+            </div>
+            <div>
+              <div class="ol-list-title">{{ o.titre }}</div>
+              <div class="ol-list-sub">{{ truncate(o.description, 60) }}</div>
+            </div>
+          </div>
+
+          <div class="ol-lh-col ol-lh-company">{{ o.entreprise?.name ?? '—' }}</div>
+
+          <div class="ol-lh-col ol-lh-location">
+            <i class="fa-solid fa-location-dot"></i>
+            {{ o.lieu || '—' }}
+          </div>
+
+          <div class="ol-lh-col ol-lh-type">
+            <span class="ol-card-type-badge" [class]="'type-' + getTypeClass(o.type_stage)">
+              {{ o.type_stage || 'Stage' }}
+            </span>
+          </div>
+
+          <div class="ol-lh-col ol-lh-deadline">
+            {{ o.date_limite ? (o.date_limite | date:'dd/MM/yy') : '—' }}
+          </div>
+
+          <div class="ol-lh-col ol-lh-action">
+            <a [routerLink]="['/offres', o.id]" class="ol-eye-btn ol-eye-sm" title="Voir les détails">
+              <i class="fa-solid fa-eye"></i>
+            </a>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /ol-content -->
+
+    <!-- Modal Skill Gap -->
+    <div class="ol-modal-overlay" *ngIf="showSkillGapModal">
+      <div class="ol-modal">
+        <div class="ol-modal-icon sg-icon-danger">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="ol-modal-title">Compétences manquantes détectées</h3>
+        <p class="ol-modal-desc">
+          Il vous manque certaines compétences clés pour cette offre. Vos chances d'être retenu pourraient être plus faibles.
+        </p>
+
+        <ul class="ol-modal-skills" *ngIf="pendingOffreToApply?.missing_skills">
+          <li *ngFor="let skill of pendingOffreToApply!.missing_skills">
+            <i class="fa-solid fa-xmark"></i> {{ skill }}
+          </li>
+        </ul>
+
+        <div class="ol-modal-actions">
+          <button class="ol-btn-cancel" (click)="cancelApply()">Annuler</button>
+          <button class="ol-btn-danger" (click)="proceedToApply()">Postuler quand même</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>

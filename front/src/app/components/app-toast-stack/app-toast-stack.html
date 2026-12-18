@@ -1,0 +1,21 @@
+<div class="app-toast-stack" *ngIf="toastService.toasts().length > 0">
+  <div
+    class="app-toast-item"
+    *ngFor="let toast of toastService.toasts()"
+    [class.app-toast-success]="toast.type === 'success'"
+    [class.app-toast-error]="toast.type === 'error'"
+  >
+    <div class="app-toast-icon">
+      <i class="fa-solid" [class.fa-circle-check]="toast.type === 'success'" [class.fa-circle-exclamation]="toast.type === 'error'"></i>
+    </div>
+
+    <div class="app-toast-copy">
+      <strong>{{ toast.title }}</strong>
+      <span>{{ toast.message }}</span>
+    </div>
+
+    <button class="app-toast-close" type="button" (click)="dismiss(toast.id)" aria-label="Fermer">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+</div>

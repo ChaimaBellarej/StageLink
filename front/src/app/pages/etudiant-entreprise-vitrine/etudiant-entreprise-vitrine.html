@@ -1,0 +1,837 @@
+<div class="vt-root" [class.sidebar-collapsed]="sidebarCollapsed">
+
+  <!-- SIDEBAR (Perfectly unified with Dashboard) -->
+  <aside class="vt-sidebar" [class.is-mobile-open]="mobileSidebarOpen">
+    <div class="vt-sidebar-inner">
+      <div class="vt-sidebar-top">
+        <div class="vt-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="vt-logo-image sidebar-shared-logo">
+        </div>
+        <button class="vt-collapse-btn" type="button" (click)="toggleSidebar()" title="Réduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <!-- User Profile Box -->
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="profilePhotoUrl; else sidebarInitials" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #sidebarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ currentUserName || 'Utilisateur' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+        <button type="button" class="ec-nav-item" (click)="goBack()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </button>
+        <a [routerLink]="role === 'etudiant' ? '/etudiant/profil' : '/'" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item active">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item" *ngIf="role === 'etudiant'">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button type="button" class="ec-nav-item ec-nav-logout" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Déconnexion</span>
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <!-- ════════════════════ MAIN CONTENT ════════════════════ -->
+  <main class="vt-main">
+    <app-student-topbar
+      parentLabel="Entreprises"
+      currentLabel="Vitrine entreprise"
+      [profileName]="currentUserName"
+      [profilePhotoUrl]="profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+      <button studentTopbarActions class="vt-btn-primary vt-topbar-back" type="button" (click)="goBack()">
+        <i class="fa-solid fa-arrow-left"></i> Retour
+      </button>
+    </app-student-topbar>
+
+    <!-- ── LOADING ── -->
+    <div class="vt-loading" *ngIf="loading">
+      <div class="vt-spinner-wrap">
+        <div class="vt-spinner"></div>
+        <p>Chargement de la vitrine...</p>
+      </div>
+    </div>
+
+    <!-- ── ERROR ── -->
+    <div class="vt-error-page" *ngIf="!loading && error">
+      <div class="vt-error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h2>Oups !</h2>
+      <p>{{ error }}</p>
+      <button class="vt-btn-primary" (click)="goBack()">
+        <i class="fa-solid fa-arrow-left"></i> Retour
+      </button>
+    </div>
+
+    <!-- ── CONTENT ── -->
+    <div class="vt-content" *ngIf="!loading && !error && entreprise">
+
+      <!-- ══ HERO SECTION ══ -->
+      <section class="vt-hero" [style.background-image]="(entreprise.cover_photo_url || entreprise.cover_photo_path) ? 'url(' + (entreprise.cover_photo_url || entreprise.cover_photo_path) + ')' : null">
+        <div class="vt-hero-overlay"></div>
+        <div class="vt-hero-particles">
+          <span class="particle"></span><span class="particle"></span>
+          <span class="particle"></span><span class="particle"></span>
+          <span class="particle"></span>
+        </div>
+
+        <div class="vt-hero-inner">
+          <!-- Floating Logo -->
+          <div class="vt-hero-logo-wrap">
+            <div class="vt-hero-logo">
+              <img *ngIf="entreprise.profile_photo_url" [src]="entreprise.profile_photo_url" [alt]="entreprise.name">
+              <span *ngIf="!entreprise.profile_photo_url">{{ getCompanyInitial() }}</span>
+            </div>
+            <div class="vt-verified-ring" *ngIf="entreprise.is_verified_partner" title="Partenaire Vérifié">
+              <i class="fa-solid fa-badge-check"></i>
+            </div>
+          </div>
+
+          <!-- Company Info -->
+          <div class="vt-hero-info">
+            <div class="vt-hero-top-badges">
+              <span class="vt-verified-pill" *ngIf="entreprise.is_verified">
+                <i class="fa-solid fa-circle-check"></i> Partenaire Vérifié
+              </span>
+              <span class="vt-industry-pill" *ngIf="entreprise.industry">
+                <i class="fa-solid fa-building"></i> {{ entreprise.industry }}
+              </span>
+            </div>
+
+            <h1 class="vt-hero-title">{{ entreprise.name }}</h1>
+            <p class="vt-hero-slogan" *ngIf="entreprise.slogan">{{ entreprise.slogan }}</p>
+
+            <div class="vt-hero-meta">
+              <span *ngIf="entreprise.address">
+                <i class="fa-solid fa-location-dot"></i> {{ entreprise.address }}
+              </span>
+              <span *ngIf="entreprise.company_size">
+                <i class="fa-solid fa-users"></i> {{ entreprise.company_size }}
+              </span>
+              <div class="vt-hero-rating" [class.vt-rating-loading]="isRatingLoading">
+                <div class="vt-stars">
+                  <i class="fa-star" *ngFor="let s of [1,2,3,4,5]" 
+                     [class.fa-solid]="userRating >= s || (stats?.note_moyenne || 0) >= s" 
+                     [class.fa-regular]="userRating < s && (stats?.note_moyenne || 0) < s"
+                     [class.vt-user-star]="userRating >= s"
+                     (click)="submitRating(s)"></i>
+                </div>
+                <span class="vt-rating-count">{{ displayStats.note_moyenne || 0 }}/5</span>
+              </div>
+              <a *ngIf="entreprise.website_url" [href]="entreprise.website_url" target="_blank" class="vt-hero-link">
+                <i class="fa-solid fa-globe"></i> Site Web
+              </a>
+              <a *ngIf="entreprise.linkedin_url" [href]="entreprise.linkedin_url" target="_blank" class="vt-hero-link">
+                <i class="fa-brands fa-linkedin"></i> LinkedIn
+              </a>
+            </div>
+
+            <!-- CTA Row -->
+            <div class="vt-hero-actions">
+              <a *ngIf="entreprise.offres && entreprise.offres.length > 0"
+                 (click)="setTab('offres')"
+                 class="vt-btn-cta">
+                <i class="fa-solid fa-bullseye"></i>
+                {{ entreprise.offres.length }} offre{{ entreprise.offres.length > 1 ? 's' : '' }} disponible{{ entreprise.offres.length > 1 ? 's' : '' }}
+              </a>
+
+              <app-follow-button 
+                [entrepriseId]="entreprise.id" 
+                [initialStatus]="isFollowing"
+                (statusChanged)="onFollowStatusChanged($event)">
+              </app-follow-button>
+
+              <button class="vt-btn-icon" (click)="openEntrepriseReportModal()" title="Signaler l'entreprise">
+                <i class="fa-solid fa-flag"></i>
+              </button>
+
+              <button class="vt-btn-icon" (click)="copyProfileLink($event)" title="Copier le lien">
+                <i class="fa-solid fa-share-nodes"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ STATS STRIP ══ -->
+      <section class="vt-stats-strip" *ngIf="stats">
+        <div class="vt-stat-item">
+          <div class="vt-stat-icon rose"><i class="fa-solid fa-file-contract"></i></div>
+          <div class="vt-stat-body">
+            <div class="vt-stat-val">{{ displayStats.offres_count }}</div>
+            <div class="vt-stat-lbl">Offres actives</div>
+          </div>
+        </div>
+        <div class="vt-stat-sep"></div>
+        <div class="vt-stat-item">
+          <div class="vt-stat-icon green"><i class="fa-solid fa-user-check"></i></div>
+          <div class="vt-stat-body">
+            <div class="vt-stat-val">{{ displayStats.candidats_recrutes }}</div>
+            <div class="vt-stat-lbl">Stagiaires recrutés</div>
+          </div>
+        </div>
+        <div class="vt-stat-sep"></div>
+        <div class="vt-stat-item">
+          <div class="vt-stat-icon gold"><i class="fa-solid fa-star"></i></div>
+          <div class="vt-stat-body">
+            <div class="vt-stat-val">{{ displayStats.note_moyenne }}<span class="vt-stat-unit">/5</span></div>
+            <div class="vt-stat-lbl">Note moyenne</div>
+          </div>
+        </div>
+        <div class="vt-stat-sep"></div>
+        <div class="vt-stat-item">
+          <div class="vt-stat-icon blue"><i class="fa-solid fa-bolt"></i></div>
+          <div class="vt-stat-body">
+            <div class="vt-stat-val">{{ displayStats.taux_reponse }}<span class="vt-stat-unit">%</span></div>
+            <div class="vt-stat-lbl">Taux de réponse</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ TABS ══ -->
+      <div class="vt-tabs-bar">
+        <button class="vt-tab" [class.active]="activeTab === 'apropos'" (click)="setTab('apropos')">
+          <i class="fa-solid fa-building-user"></i> À propos
+        </button>
+        <button class="vt-tab" [class.active]="activeTab === 'offres'" (click)="setTab('offres')">
+          <i class="fa-solid fa-briefcase"></i> Offres
+          <span class="vt-tab-badge" *ngIf="getOffreTabCount() > 0">{{ getOffreTabCount() }}</span>
+        </button>
+        <button class="vt-tab" [class.active]="activeTab === 'culture'" (click)="setTab('culture')">
+          <i class="fa-solid fa-heart-pulse"></i> Culture & Avantages
+        </button>
+        <button class="vt-tab" [class.active]="activeTab === 'galerie'" (click)="setTab('galerie')"
+                *ngIf="entreprise.entreprise_photos && entreprise.entreprise_photos.length > 0">
+          <i class="fa-solid fa-images"></i> Galerie
+          <span class="vt-tab-badge">{{ getGalerieCount() }}</span>
+        </button>
+        <button class="vt-tab" [class.active]="activeTab === 'avis'" (click)="setTab('avis')">
+          <i class="fa-solid fa-star"></i> Avis & Évaluations
+        </button>
+      </div>
+
+      <!-- ══ TAB CONTENT ══ -->
+      <div class="vt-tab-panels">
+
+        <!-- ─── TAB: À PROPOS ─── -->
+        <div class="vt-panel vt-anim" *ngIf="activeTab === 'apropos'">
+          <div class="vt-two-col">
+
+            <!-- Left: About text -->
+            <div class="vt-col-main">
+              <div class="vt-card" *ngIf="entreprise.bio">
+                <div class="vt-card-head">
+                  <i class="fa-solid fa-quote-left vt-card-icon"></i>
+                  <h2>Notre histoire</h2>
+                </div>
+                <p class="vt-text-body">{{ entreprise.bio }}</p>
+              </div>
+
+              <div class="vt-mv-grid" *ngIf="entreprise.mission || entreprise.vision">
+                <div class="vt-mv-card mission" *ngIf="entreprise.mission">
+                  <div class="vt-mv-icon"><i class="fa-solid fa-bullseye"></i></div>
+                  <h3>Notre Mission</h3>
+                  <p>{{ entreprise.mission }}</p>
+                  <div class="vt-card-decoration"></div>
+                </div>
+                <div class="vt-mv-card vision" *ngIf="entreprise.vision">
+                  <div class="vt-mv-icon"><i class="fa-solid fa-eye"></i></div>
+                  <h3>Notre Vision</h3>
+                  <p>{{ entreprise.vision }}</p>
+                  <div class="vt-card-decoration"></div>
+                </div>
+              </div>
+
+              <!-- Tech & Domains -->
+              <div class="vt-card" *ngIf="(entreprise.technologies && entreprise.technologies.length > 0) || (entreprise.domaines && entreprise.domaines.length > 0)">
+                <div class="vt-card-head">
+                  <i class="fa-solid fa-laptop-code vt-card-icon"></i>
+                  <h2>Stack & Domaines</h2>
+                </div>
+
+                <div *ngIf="entreprise.technologies && entreprise.technologies.length > 0">
+                  <h3 class="vt-sub-head"><i class="fa-solid fa-microchip"></i> Technologies</h3>
+                  <div class="vt-tags">
+                    <span class="vt-tag tech" *ngFor="let tech of entreprise.technologies">{{ tech }}</span>
+                  </div>
+                </div>
+
+                <div class="vt-mt" *ngIf="entreprise.domaines && entreprise.domaines.length > 0">
+                  <h3 class="vt-sub-head"><i class="fa-solid fa-layer-group"></i> Domaines d'expertise</h3>
+                  <div class="vt-tags">
+                    <span class="vt-tag domain" *ngFor="let dom of entreprise.domaines">{{ dom }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Quick info sidebar -->
+            <div class="vt-col-side">
+              <div class="vt-info-card">
+                <h3 class="vt-info-title"><i class="fa-solid fa-circle-info"></i> Informations</h3>
+                <ul class="vt-info-list">
+                  <li *ngIf="entreprise.industry">
+                    <i class="fa-solid fa-industry"></i>
+                    <div>
+                      <span class="vt-info-label">Secteur</span>
+                      <span class="vt-info-val">{{ entreprise.industry }}</span>
+                    </div>
+                  </li>
+                  <li *ngIf="entreprise.company_size">
+                    <i class="fa-solid fa-users"></i>
+                    <div>
+                      <span class="vt-info-label">Taille</span>
+                      <span class="vt-info-val">{{ entreprise.company_size }}</span>
+                    </div>
+                  </li>
+                  <li *ngIf="entreprise.address">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div>
+                      <span class="vt-info-label">Localisation</span>
+                      <span class="vt-info-val">{{ entreprise.address }}</span>
+                    </div>
+                  </li>
+                  <li *ngIf="entreprise.hq_location">
+                    <i class="fa-solid fa-building-flag"></i>
+                    <div>
+                      <span class="vt-info-label">Siège Social</span>
+                      <span class="vt-info-val">{{ entreprise.hq_location }}</span>
+                    </div>
+                  </li>
+                  <li *ngIf="entreprise.founded_year">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <div>
+                      <span class="vt-info-label">Fondée en</span>
+                      <span class="vt-info-val">{{ entreprise.founded_year }}</span>
+                    </div>
+                  </li>
+                  <li *ngIf="entreprise.matricule_fiscale">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <div>
+                      <span class="vt-info-label">Matricule fiscale</span>
+                      <span class="vt-info-val">{{ entreprise.matricule_fiscale }}</span>
+                    </div>
+                  </li>
+                  <li *ngIf="entreprise.email">
+                    <i class="fa-solid fa-envelope"></i>
+                    <div>
+                      <span class="vt-info-label">Contact</span>
+                      <span class="vt-info-val">{{ entreprise.email }}</span>
+                    </div>
+                  </li>
+                </ul>
+                <div class="vt-social-links">
+                  <a *ngIf="entreprise.website_url" [href]="entreprise.website_url" target="_blank" class="vt-social-btn web" title="Site Web">
+                    <i class="fa-solid fa-globe"></i>
+                  </a>
+                  <a *ngIf="entreprise.linkedin_url" [href]="entreprise.linkedin_url" target="_blank" class="vt-social-btn linkedin" title="LinkedIn">
+                    <i class="fa-brands fa-linkedin-in"></i>
+                  </a>
+                  <a *ngIf="entreprise.facebook_url" [href]="entreprise.facebook_url" target="_blank" class="vt-social-btn facebook" title="Facebook">
+                    <i class="fa-brands fa-facebook-f"></i>
+                  </a>
+                  <a *ngIf="entreprise.instagram_url" [href]="entreprise.instagram_url" target="_blank" class="vt-social-btn instagram" title="Instagram">
+                    <i class="fa-brands fa-instagram"></i>
+                  </a>
+                  <a *ngIf="entreprise.twitter_url" [href]="entreprise.twitter_url" target="_blank" class="vt-social-btn twitter" title="Twitter / X">
+                    <i class="fa-brands fa-x-twitter"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── TAB: OFFRES ─── -->
+        <div class="vt-panel vt-anim" *ngIf="activeTab === 'offres'">
+          <div class="vt-offers-header">
+            <h2><i class="fa-solid fa-briefcase"></i> Opportunités de stage</h2>
+            <span class="vt-offer-count">{{ getOffreTabCount() }} offre{{ getOffreTabCount() > 1 ? 's' : '' }}</span>
+          </div>
+
+          <div class="vt-empty-panel" *ngIf="!entreprise.offres || entreprise.offres.length === 0">
+            <div class="vt-empty-icon"><i class="fa-solid fa-inbox"></i></div>
+            <h3>Aucune offre active</h3>
+            <p>Cette entreprise n'a pas d'offres de stage disponibles pour le moment.</p>
+            <a routerLink="/offres" class="vt-btn-primary">
+              <i class="fa-solid fa-search"></i> Explorer d'autres offres
+            </a>
+          </div>
+
+          <div class="vt-offers-grid" *ngIf="entreprise.offres && entreprise.offres.length > 0">
+            <div class="vt-offer-card" *ngFor="let offre of entreprise.offres">
+              <div class="vt-offer-card-top">
+                <span class="vt-type-badge" [ngClass]="getTypeClass(offre.type_stage)">{{ offre.type_stage }}</span>
+                <span class="vt-offer-date">{{ offre.created_at | date:'dd MMM yyyy' }}</span>
+              </div>
+
+              <h3 class="vt-offer-title">{{ offre.titre }}</h3>
+              <p class="vt-offer-desc">{{ offre.description }}</p>
+
+              <div class="vt-offer-meta-row">
+                <div class="vt-meta-item">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <span>{{ offre.lieu || 'Tunisie' }}</span>
+                </div>
+                <div class="vt-meta-item" *ngIf="offre.remuneration">
+                  <i class="fa-solid fa-coins"></i>
+                  <span>Rémunéré</span>
+                </div>
+              </div>
+
+              <div class="vt-offer-actions">
+                <a [routerLink]="['/offres', offre.id]" class="vt-btn-outline">Voir détail</a>
+                <a [routerLink]="['/offres', offre.id]" [queryParams]="{openApply: 'true'}" class="vt-btn-apply">
+                  <i class="fa-solid fa-paper-plane"></i> Postuler
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── TAB: CULTURE & AVANTAGES ─── -->
+        <div class="vt-panel vt-anim" *ngIf="activeTab === 'culture'">
+
+          <div class="vt-empty-panel" *ngIf="!entreprise.culture && (!entreprise.avantages || entreprise.avantages.length === 0)">
+            <div class="vt-empty-icon"><i class="fa-solid fa-heart"></i></div>
+            <h3>Section en cours de construction</h3>
+            <p>L'entreprise n'a pas encore renseigné sa culture d'entreprise.</p>
+          </div>
+
+          <div *ngIf="entreprise.culture || (entreprise.avantages && entreprise.avantages.length > 0)">
+            <div class="vt-culture-intro" *ngIf="entreprise.culture">
+              <h2 class="vt-section-title"><i class="fa-solid fa-heart"></i> Notre Culture</h2>
+              <p>{{ entreprise.culture }}</p>
+            </div>
+
+            <div class="vt-perks-section" *ngIf="entreprise.avantages && entreprise.avantages.length > 0">
+              <h2 class="vt-section-title"><i class="fa-solid fa-gift"></i> Avantages & Bien-être</h2>
+              <div class="vt-perks-grid">
+                <div class="vt-perk-card" *ngFor="let av of entreprise.avantages">
+                  <div class="vt-perk-icon">
+                    <i class="fa-solid" [ngClass]="getAvantagIcon(av)"></i>
+                  </div>
+                  <div class="vt-perk-info">
+                    <h4>{{ av }}</h4>
+                    <p>Inclus dans l'offre</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── TAB: GALERIE ─── -->
+        <div class="vt-panel vt-anim" *ngIf="activeTab === 'galerie'">
+
+          <div class="vt-gallery-header">
+            <div class="vt-gallery-title-row">
+              <h2><i class="fa-solid fa-camera"></i> Nos Locaux &amp; Équipes</h2>
+              <span class="vt-gallery-total">{{ entreprise.entreprise_photos?.length || 0 }} photos</span>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="vt-gallery-filters">
+              <button *ngFor="let cat of galleryCategories"
+                class="vt-gallery-filter-btn"
+                [class.active]="activeGalleryCategory === cat.key"
+                (click)="setGalleryCategory(cat.key)">
+                <i class="fa-solid" [ngClass]="cat.icon"></i>
+                {{ cat.label }}
+                <span class="vt-filter-count" *ngIf="cat.key !== 'all'">
+                  {{ (entreprise.entreprise_photos || []).filter(p => p.category === cat.key).length }}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Empty state after filter -->
+          <div class="vt-gallery-empty" *ngIf="getFilteredPhotos().length === 0">
+            <i class="fa-solid fa-image-slash"></i>
+            <p>Aucune photo dans cette catégorie.</p>
+          </div>
+
+          <!-- Masonry / Bento Grid -->
+          <div class="vt-gallery-grid" *ngIf="getFilteredPhotos().length > 0">
+            <div class="vt-gallery-item"
+                 *ngFor="let photo of getFilteredPhotos(); let i = index"
+                 [class.vt-gallery-item--wide]="i % 5 === 0"
+                 [class.vt-gallery-item--tall]="i % 7 === 0 || i % 11 === 0"
+                 [style.animation-delay]="(i * 0.1) + 's'"
+                 (click)="openLightboxFiltered(photo, getFilteredPhotos())">
+              <img [src]="photo.photo_path"
+                   [alt]="photo.caption || 'Photo entreprise'"
+                   loading="lazy">
+              <div class="vt-gallery-overlay">
+                <div class="vt-gallery-zoom-icon">
+                  <i class="fa-solid fa-magnifying-glass-plus"></i>
+                </div>
+                <div class="vt-gallery-meta" *ngIf="photo.caption || photo.category">
+                  <span class="vt-gallery-cat-pill">
+                    <i class="fa-solid fa-tag"></i> {{ getCategoryLabel(photo.category) }}
+                  </span>
+                  <p *ngIf="photo.caption">{{ photo.caption }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ════════════ TAB: AVIS ════════════ -->
+        <div class="vt-tab-panel" *ngIf="activeTab === 'avis'">
+          <div class="vt-avis-grid">
+            
+            <!-- Left Column: Form + List -->
+            <div class="vt-avis-left">
+              
+              <!-- Review Form Card -->
+              <div class="vt-review-form-card" [class.vt-has-rated]="hasRated && !isEditingReview">
+                <div class="vt-review-form">
+                  <div class="vt-review-form-header">
+                    <h3>{{ isEditingReview ? 'Modifier mon expérience' : (hasRated ? 'Votre évaluation' : 'Partagez votre expérience') }}</h3>
+                  </div>
+
+                  <div class="vt-form-stars">
+                    <div class="vt-stars-interactive">
+                      <i *ngFor="let s of [1,2,3,4,5]" 
+                         class="fa-star" 
+                         [class.fa-solid]="(hoverRating || myRating.note) >= s" 
+                         [class.fa-regular]="(hoverRating || myRating.note) < s"
+                         (mouseenter)="hoverRating = s"
+                         (mouseleave)="hoverRating = 0"
+                         (click)="setMyRating(s)"></i>
+                    </div>
+                    <span class="vt-dist-count" *ngIf="myRating.note > 0">{{ myRating.note }}/5</span>
+                  </div>
+                  
+                  <div class="vt-form-body" *ngIf="!hasRated || isEditingReview">
+                    <textarea 
+                      class="vt-review-textarea" 
+                      [(ngModel)]="myRating.commentaire" 
+                      placeholder="Comment s'est déroulé votre stage ? Les points forts, l'ambiance, les missions..."
+                      rows="4"></textarea>
+                  </div>
+
+                  <div class="vt-form-actions">
+                    <ng-container *ngIf="!hasRated || isEditingReview">
+                      <button class="vt-btn-secondary" *ngIf="isEditingReview" (click)="cancelEditReview()">Annuler</button>
+                      <button class="vt-btn-primary" [disabled]="myRating.note === 0 || isSubmittingReview" (click)="submitReview()">
+                        <i class="fa-solid fa-circle-notch fa-spin" *ngIf="isSubmittingReview"></i>
+                        <i class="fa-solid fa-paper-plane" *ngIf="!isSubmittingReview"></i>
+                        {{ isSubmittingReview ? 'Envoi...' : 'Publier mon avis' }}
+                      </button>
+                    </ng-container>
+                    <ng-container *ngIf="hasRated && !isEditingReview">
+                      <button class="vt-btn-outline" (click)="isEditingReview = true"><i class="fa-solid fa-pen"></i> Modifier</button>
+                      <button class="vt-btn-outline danger" (click)="deleteReview()"><i class="fa-solid fa-trash"></i> Supprimer</button>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reviews List -->
+              <div class="vt-reviews-header">
+                <h3><i class="fa-solid fa-comments"></i> Avis des étudiants ({{ totalReviews }})</h3>
+                <div class="vt-reviews-sort">
+                  <select class="vt-sort-select" [(ngModel)]="reviewSort" (change)="loadReviews()">
+                    <option value="recent">Plus récents</option>
+                    <option value="best">Meilleures notes</option>
+                    <option value="useful">Plus utiles</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="vt-loading-state" *ngIf="isLoadingReviews">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Chargement des avis...
+              </div>
+
+              <div class="vt-empty-state" *ngIf="!isLoadingReviews && reviews.length === 0">
+                <div class="vt-empty-icon"><i class="fa-solid fa-comment-slash"></i></div>
+                <h4>Aucun avis pour le moment</h4>
+                <p>Soyez le premier à partager votre expérience !</p>
+              </div>
+
+              <div class="vt-reviews-list" *ngIf="!isLoadingReviews && reviews.length > 0">
+                <div class="vt-review-item" *ngFor="let review of reviews">
+
+                  <!-- Author + Stars Row -->
+                  <div class="vt-review-header">
+                    <div class="vt-review-avatar">
+                      <img *ngIf="review.etudiant.profile_photo_url; else initialAvatar" [src]="review.etudiant.profile_photo_url" alt="Avatar" class="vt-avatar-img">
+                      <ng-template #initialAvatar>
+                        <div class="vt-avatar-fallback">{{ getReviewerInitials(review.etudiant.name) }}</div>
+                      </ng-template>
+                    </div>
+                    <div class="vt-review-meta">
+                      <div class="vt-review-author-name">
+                        {{ review.etudiant.name }}
+                        <span class="vt-verified-badge">Vérifié</span>
+                      </div>
+                      <div class="vt-review-date">{{ review.created_at | date:'d MMMM yyyy':'':'fr-FR' }}</div>
+                    </div>
+                    <div class="vt-review-stars-right">
+                      <span class="vt-star-display">
+                        <i *ngFor="let s of [1,2,3,4,5]" class="fa-star" [class.fa-solid]="review.note >= s" [class.fa-regular]="review.note < s"></i>
+                      </span>
+                      <span class="vt-review-note-badge">{{ review.note }}/5</span>
+                    </div>
+                  </div>
+
+                  <!-- Comment -->
+                  <div class="vt-review-body" *ngIf="review.commentaire">
+                    <i class="fa-solid fa-quote-left vt-quote-icon"></i>
+                    {{ review.commentaire }}
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="vt-review-footer">
+                    <button
+                      class="vt-like-btn"
+                      [class.liked]="review.is_liked"
+                      (click)="toggleReviewLike(review)">
+                      <i [class]="review.is_liked ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+                      <span>{{ review.is_liked ? 'Liked' : 'Like' }}</span>
+                      <span class="vt-like-count" *ngIf="review.likes_count > 0">{{ review.likes_count }}</span>
+                    </button>
+
+                    <button
+                      class="vt-report-btn"
+                      (click)="openReportModal(review)"
+                      title="Signaler cet avis">
+                      <i class="fa-regular fa-flag"></i>
+                      <span>Signaler</span>
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+              
+              <!-- Pagination / Load more -->
+              <div class="vt-pagination-wrap" *ngIf="reviewsPagination && reviewsPagination.last_page > 1">
+                <button class="vt-btn-outline" [disabled]="reviewsPagination.current_page === 1" (click)="loadReviews(reviewsPagination.current_page - 1)">Précédent</button>
+                <span class="vt-page-info">Page {{ reviewsPagination.current_page }} sur {{ reviewsPagination.last_page }}</span>
+                <button class="vt-btn-outline" [disabled]="reviewsPagination.current_page === reviewsPagination.last_page" (click)="loadReviews(reviewsPagination.current_page + 1)">Suivant</button>
+              </div>
+
+            </div>
+
+            <!-- Right Column: Distribution -->
+            <div class="vt-avis-right">
+              <div class="vt-sticky-card">
+                <div class="vt-dist-summary">
+                  <div class="vt-dist-score">{{ (stats?.note_moyenne || 0) | number:'1.1-1' }}</div>
+                  <div class="vt-dist-stars">
+                    <i class="fa-star" *ngFor="let s of [1,2,3,4,5]" 
+                       [class.fa-solid]="(stats?.note_moyenne || 0) >= s" 
+                       [class.fa-regular]="(stats?.note_moyenne || 0) < s"></i>
+                  </div>
+                  <div class="vt-dist-count">{{ totalReviews }} avis au total</div>
+                </div>
+                
+                <div class="vt-dist-bars">
+                  <div class="vt-dist-row" *ngFor="let stars of [5,4,3,2,1]">
+                    <span class="vt-dist-label">{{ stars }} <i class="fa-solid fa-star"></i></span>
+                    <div class="vt-dist-bar-wrap">
+                      <div class="vt-dist-bar-fill" [style.width]="(distribution[stars] || 0) + '%'"></div>
+                    </div>
+                    <span class="vt-dist-pct">{{ distribution[stars] || 0 }}%</span>
+                  </div>
+                </div>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tab-panels -->
+    </div><!-- /vt-content -->
+  </main>
+
+  <!-- ════════════════════ LIGHTBOX ════════════════════ -->
+  <div class="vt-lightbox" *ngIf="selectedPhoto" (click)="closeLightbox()">
+    <button class="vt-lb-close" (click)="closeLightbox()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="vt-lb-nav prev" (click)="prevPhotoFiltered(); $event.stopPropagation()"
+            *ngIf="getPhotosForLightbox().length > 1">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <img [src]="selectedPhoto" alt="Photo agrandie" (click)="$event.stopPropagation()">
+    <button class="vt-lb-nav next" (click)="nextPhotoFiltered(); $event.stopPropagation()"
+            *ngIf="getPhotosForLightbox().length > 1">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+    <div class="vt-lb-counter" *ngIf="getPhotosForLightbox().length > 1">
+      {{ selectedPhotoIndex + 1 }} / {{ getPhotosForLightbox().length }}
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════ CUSTOM REPORT MODAL ════════════ -->
+<div class="vt-modal-overlay" [class.open]="reportModal.open" (click)="closeReportModal()">
+  <div class="vt-modal-box" (click)="$event.stopPropagation()" [class.open]="reportModal.open">
+    <div class="vt-modal-icon-wrap warn">
+      <i class="fa-solid fa-flag"></i>
+    </div>
+    <h3 class="vt-modal-title">Signaler cet avis</h3>
+    <p class="vt-modal-desc">Aidez-nous à maintenir une communauté de confiance. Choisissez la raison de votre signalement.</p>
+
+    <div class="vt-report-options">
+      <label class="vt-report-option" *ngFor="let reason of reportReasons">
+        <input type="radio" name="reportReason" [(ngModel)]="reportModal.selectedReason" [value]="reason.value">
+        <span class="vt-report-option-body">
+          <i [class]="'fa-solid ' + reason.icon"></i>
+          <span>{{ reason.label }}</span>
+        </span>
+      </label>
+      <div class="vt-report-custom" *ngIf="reportModal.selectedReason === 'autre'">
+        <textarea
+          class="vt-review-textarea"
+          placeholder="Décrivez le problème..."
+          [(ngModel)]="reportModal.customReason"
+          rows="3">
+        </textarea>
+      </div>
+    </div>
+
+    <div class="vt-modal-actions">
+      <button class="vt-btn-secondary" (click)="closeReportModal()">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+      <button
+        class="vt-btn-danger"
+        [disabled]="!reportModal.selectedReason || reportModal.submitting"
+        (click)="submitReport()">
+        <i class="fa-solid fa-circle-notch fa-spin" *ngIf="reportModal.submitting"></i>
+        <i class="fa-solid fa-flag" *ngIf="!reportModal.submitting"></i>
+        {{ reportModal.submitting ? 'Envoi...' : 'Confirmer le signalement' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ CUSTOM DELETE MODAL ════════════ -->
+<div class="vt-modal-overlay" [class.open]="deleteModal.open" (click)="closeDeleteModal()">
+  <div class="vt-modal-box" (click)="$event.stopPropagation()" [class.open]="deleteModal.open">
+    <div class="vt-modal-icon-wrap danger-soft">
+      <i class="fa-solid fa-trash-can"></i>
+    </div>
+    <h3 class="vt-modal-title">Supprimer mon avis</h3>
+    <p class="vt-modal-desc">Cette action est irréversible. Voulez-vous vraiment supprimer votre évaluation et votre commentaire ?</p>
+
+    <div class="vt-modal-actions">
+      <button class="vt-btn-secondary" (click)="closeDeleteModal()">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+      <button
+        class="vt-btn-danger"
+        [disabled]="deleteModal.submitting"
+        (click)="confirmDeleteReview()">
+        <i class="fa-solid fa-circle-notch fa-spin" *ngIf="deleteModal.submitting"></i>
+        <i class="fa-solid fa-trash" *ngIf="!deleteModal.submitting"></i>
+        {{ deleteModal.submitting ? 'Suppression...' : 'Oui, supprimer' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ CUSTOM ENTREPRISE REPORT MODAL ════════════ -->
+<div class="vt-modal-overlay" [class.open]="entrepriseReportModal.open" (click)="closeEntrepriseReportModal()">
+  <div class="vt-modal-box" (click)="$event.stopPropagation()" [class.open]="entrepriseReportModal.open">
+    <div class="vt-modal-icon-wrap warn">
+      <i class="fa-solid fa-building-circle-exclamation"></i>
+    </div>
+    <h3 class="vt-modal-title">Signaler {{ entreprise?.name }}</h3>
+    <p class="vt-modal-desc">Signaler cette entreprise si vous estimez qu'elle ne respecte pas les règles de la plateforme.</p>
+
+    <div class="vt-report-options">
+      <label class="vt-report-option" *ngFor="let reason of entrepriseReportReasons">
+        <input type="radio" name="entReportReason" [(ngModel)]="entrepriseReportModal.selectedReason" [value]="reason.value">
+        <span class="vt-report-option-body">
+          <i [class]="'fa-solid ' + reason.icon"></i>
+          <span>{{ reason.label }}</span>
+        </span>
+      </label>
+      <div class="vt-report-custom" *ngIf="entrepriseReportModal.selectedReason === 'autre'">
+        <textarea
+          class="vt-review-textarea"
+          placeholder="Précisez la raison..."
+          [(ngModel)]="entrepriseReportModal.customReason"
+          rows="3">
+        </textarea>
+      </div>
+    </div>
+
+    <div class="vt-modal-actions">
+      <button class="vt-btn-secondary" (click)="closeEntrepriseReportModal()">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+      <button
+        class="vt-btn-danger"
+        [disabled]="!entrepriseReportModal.selectedReason || entrepriseReportModal.submitting"
+        (click)="submitEntrepriseReport()">
+        <i class="fa-solid fa-circle-notch fa-spin" *ngIf="entrepriseReportModal.submitting"></i>
+        <i class="fa-solid fa-flag" *ngIf="!entrepriseReportModal.submitting"></i>
+        {{ entrepriseReportModal.submitting ? 'Envoi...' : 'Signaler l\'entreprise' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ SUCCESS REPORT MODAL ════════════ -->
+<div class="vt-modal-overlay" [class.open]="successModal.open" (click)="closeSuccessModal()">
+  <div class="vt-modal-box" (click)="$event.stopPropagation()" [class.open]="successModal.open">
+    <div class="vt-modal-icon-wrap success-flat">
+      <i class="fa-solid fa-shield-check"></i>
+    </div>
+    <h3 class="vt-modal-title">{{ successModal.title }}</h3>
+    <p class="vt-modal-desc">{{ successModal.description }}</p>
+
+    <div class="vt-modal-actions vt-modal-actions-center">
+      <button class="vt-btn-primary" (click)="closeSuccessModal()">
+        <i class="fa-solid fa-check"></i> Compris
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,249 @@
+<div class="cvg-overlay">
+  <div class="cvg-container" [class.is-generating]="isGenerating">
+
+    <!-- ===== PREMIUM HEADER ===== -->
+    <header class="cvg-header-premium">
+      <div class="header-content">
+        <div class="ai-badge">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>IA Engine v2.0</span>
+        </div>
+        <h1 class="premium-title">Générez un CV professionnel avec l’IA</h1>
+        <p class="premium-subtitle">Transformez votre profil StageLink en un document prêt pour le recrutement en quelques secondes.</p>
+      </div>
+      <button class="cvg-close-btn" (click)="closeModal()" title="Fermer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+
+    <!-- ===== MAIN CONTENT (2 COLUMNS) ===== -->
+    <div class="cvg-main-grid">
+
+      <!-- LEFT COLUMN: DATA & CONTROLS -->
+      <aside class="cvg-left-pane">
+        
+        <!-- TEMPLATE SELECTOR REMOVED -->
+        
+        <!-- DATA OVERVIEW -->
+        <section class="control-section">
+          <h3 class="section-label">Aperçu du Profil</h3>
+          <div class="data-status-grid">
+            <div class="status-card" [class.has-data]="cvData?.personal_info?.name">
+              <i class="fa-solid fa-user"></i>
+              <span>Profil</span>
+              <i class="status-icon fa-solid fa-circle-check"></i>
+            </div>
+            <div class="status-card" [class.has-data]="experiences.length > 0">
+              <i class="fa-solid fa-briefcase"></i>
+              <span>Expériences</span>
+              <span class="count-badge">{{ experiences.length }}</span>
+            </div>
+            <div class="status-card" [class.has-data]="formations.length > 0">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span>Formations</span>
+              <span class="count-badge">{{ formations.length }}</span>
+            </div>
+            <div class="status-card" [class.has-data]="skills.length > 0">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Compétences</span>
+              <span class="count-badge">{{ skills.length }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEMPLATE SELECTOR REMOVED -->
+
+        <!-- COLOR PICKER -->
+        <section class="control-section">
+          <h3 class="section-label">Couleur Principale</h3>
+          <div class="premium-color-picker">
+            <button
+              *ngFor="let c of colors"
+              class="color-dot"
+              [style.backgroundColor]="c.value"
+              [class.active]="primaryColor === c.value"
+              (click)="changeColor(c.value)"
+              [title]="c.name">
+            </button>
+          </div>
+        </section>
+
+        <!-- ACTIONS -->
+        <div class="pane-footer">
+          <button class="btn-premium-action" (click)="regenerateCv()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            Régénérer avec IA
+          </button>
+          <div class="action-row">
+            <button class="btn-premium-secondary" (click)="downloadPDF()" [disabled]="downloading">
+              <i class="fa-solid" [ngClass]="downloading ? 'fa-circle-notch fa-spin' : 'fa-file-pdf'"></i>
+              {{ downloading ? 'Export...' : 'Télécharger PDF' }}
+            </button>
+            <button class="btn-premium-ghost" (click)="closeModal()">
+              Annuler
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: PREVIEW & LOADER -->
+      <main class="cvg-preview-pane">
+        
+        <!-- SMART AI LOADER -->
+        <div class="smart-loader-container" *ngIf="isGenerating">
+          <div class="loader-visual">
+            <div class="pulse-ring"></div>
+            <div class="inner-icon">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+          </div>
+          <div class="loader-content">
+            <h2 class="loader-msg">{{ loadingMessage }}</h2>
+            <div class="loader-progress-bar">
+              <div class="progress-fill"></div>
+            </div>
+            <div class="skeleton-preview">
+              <div class="sk-header"></div>
+              <div class="sk-body">
+                <div class="sk-left">
+                  <div class="sk-line"></div>
+                  <div class="sk-line mid"></div>
+                  <div class="sk-line short"></div>
+                </div>
+                <div class="sk-right">
+                  <div class="sk-block"></div>
+                  <div class="sk-block"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE CV PREVIEW -->
+        <div class="cv-preview-scroll" *ngIf="!isGenerating">
+          <div id="cv-preview-paper" class="cv-paper-shadow" [class]="'template-' + selectedTemplate">
+            
+            <div class="cv-template-root" id="cv-preview-content" [style.--cv-primary]="primaryColor">
+              
+              <!-- EACH TEMPLATE WILL RENDER DIFFERENTLY BASED ON CSS CLASSES -->
+              <div class="cv-render-container">
+                
+                <!-- Common CV Structure but with class-based styling -->
+                <!-- UNIFIED PREMIUM LAYOUT: SIDEBAR + MAIN -->
+                <div class="cv-layout-pro">
+                  
+                  <!-- LEFT SIDEBAR (Dark) -->
+                  <div class="cv-side-bar" [style.backgroundColor]="primaryColor">
+                    <div class="side-photo" *ngIf="showPhoto && (displayPhotoUrl || cvData?.personal_info?.photo_url)">
+                      <img [src]="displayPhotoUrl || cvData?.personal_info?.photo_url" alt="Profile">
+                    </div>
+                    
+                    <div class="side-header">
+                      <h1 class="side-name">{{ cvData?.personal_info?.name }}</h1>
+                      <p class="side-title">{{ cvData?.personal_info?.title }}</p>
+                    </div>
+
+                    <div class="side-section">
+                      <h3 class="side-section-title">Contact</h3>
+                      <ul class="side-list">
+                        <li *ngIf="cvData?.personal_info?.phone"><i class="fa-solid fa-phone"></i> {{ cvData?.personal_info?.phone }}</li>
+                        <li *ngIf="cvData?.personal_info?.city"><i class="fa-solid fa-location-dot"></i> {{ cvData?.personal_info?.city }}</li>
+                        <li *ngIf="cvData?.personal_info?.email"><i class="fa-solid fa-envelope"></i> {{ cvData?.personal_info?.email }}</li>
+                      </ul>
+                    </div>
+
+                    <div class="side-section" *ngIf="cvData?.languages?.length > 0">
+                      <h3 class="side-section-title">Langues</h3>
+                      <ul class="side-list">
+                        <li *ngFor="let l of cvData?.languages">
+                          <strong>{{ l.name }}</strong>: {{ l.level }}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <!-- RIGHT MAIN (Timeline) -->
+                  <div class="cv-main-body">
+                    
+                    <section class="pro-section" *ngIf="cvData?.education?.length > 0">
+                      <div class="pro-section-header">
+                        <div class="pro-icon-circle"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <h2 class="pro-section-title">Formation</h2>
+                      </div>
+                      <div class="pro-timeline">
+                        <div class="pro-timeline-item" *ngFor="let edu of cvData?.education">
+                          <div class="pro-date">{{ edu.start_date }} - {{ edu.end_date }}</div>
+                          <div class="pro-content">
+                            <strong>{{ edu.school }}</strong>
+                            <p>{{ edu.degree }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section class="pro-section" *ngIf="cvData?.experiences?.length > 0">
+                      <div class="pro-section-header">
+                        <div class="pro-icon-circle"><i class="fa-solid fa-briefcase"></i></div>
+                        <h2 class="pro-section-title">Expérience Professionnelle</h2>
+                      </div>
+                      <div class="pro-timeline">
+                        <div class="pro-timeline-item" *ngFor="let exp of cvData?.experiences">
+                          <div class="pro-date">{{ exp.start_date }} - {{ exp.end_date }}</div>
+                          <div class="pro-content">
+                            <strong>{{ exp.company }}</strong>
+                            <span class="pro-sub">{{ exp.title }}</span>
+                            <p class="pro-desc">{{ exp.description }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section class="pro-section" *ngIf="cvData?.skills?.length > 0">
+                      <div class="pro-section-header">
+                        <div class="pro-icon-circle"><i class="fa-solid fa-bolt"></i></div>
+                        <h2 class="pro-section-title">Compétences & Expertise</h2>
+                      </div>
+                      <div class="pro-skills-grid">
+                        <div class="pro-skill-item" *ngFor="let s of cvData?.skills">
+                          <div class="skill-info">
+                            <span>{{ s.name }}</span>
+                          </div>
+                          <div class="skill-bar-bg">
+                            <div class="skill-bar-fill" [style.width.%]="s.level || 70"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section class="pro-section" *ngIf="cvData?.projects?.length > 0">
+                      <div class="pro-section-header">
+                        <div class="pro-icon-circle"><i class="fa-solid fa-diagram-project"></i></div>
+                        <h2 class="pro-section-title">Projets</h2>
+                      </div>
+                      <div class="pro-timeline">
+                        <div class="pro-timeline-item" *ngFor="let p of cvData?.projects">
+                          <div class="pro-content no-date">
+                            <strong>{{ p.title }}</strong>
+                            <p class="pro-desc">{{ p.description }}</p>
+                            <div class="pro-tags">
+                              <span *ngFor="let t of p.technologies">{{ t }}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+  </div>
+</div>

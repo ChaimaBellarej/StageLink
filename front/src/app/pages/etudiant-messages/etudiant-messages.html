@@ -1,0 +1,300 @@
+<div class="ds-root" [class.sidebar-collapsed]="sidebarCollapsed" [class.sidebar-open]="mobileSidebarOpen">
+  <aside class="ec-sidebar">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <div class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </div>
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user" [attr.title]="userData?.name || 'Profil'">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="userData?.profile_photo_url; else sidebarInitials" [src]="userData?.profile_photo_url" alt="avatar" />
+            <ng-template #sidebarInitials>{{ getInitials(userData?.name) }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ userData?.name || 'Etudiant' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Menu Principal</div>
+        <a routerLink="/etudiant/dashboard" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Dashboard">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/etudiant/profil" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Mon profil">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Mon CV">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Offres de stage">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Mes candidatures">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Messagerie">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Skill Gap">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Badges">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+        
+        <div class="ec-nav-label">Compte</div>
+        <button type="button" class="ec-nav-item ec-nav-logout" (click)="logout()" title="Deconnexion">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+
+      <div class="ds-sidebar-upgrade">
+        <i class="fa-solid fa-bolt"></i>
+        <p>Completez votre profil pour decrocher plus d'entretiens.</p>
+        <div class="ds-upgrade-bar">
+          <div class="ds-upgrade-fill" [style.width]="'80%'"></div>
+        </div>
+        <span>80% complete</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <div class="ds-main" style="height: 100vh;">
+    <app-student-topbar
+      currentLabel="Messagerie"
+      [profileName]="userData?.name || currentUserName"
+      [profilePhotoUrl]="userData?.profile_photo_url ?? null"
+      (burgerClick)="openMobileSidebar()">
+    </app-student-topbar>
+
+    <main class="ds-content">
+      <div style="background: white; border-radius: 20px; border: 1.5px solid #efefef; box-shadow: 0 4px 20px rgba(0,0,0,0.03); display: flex; flex-direction: row; height: calc(100vh - 140px); overflow: hidden;">
+        <!-- Conversations List -->
+        <aside class="em-sidebar" [class.hidden-mobile]="selectedConversationId" style="width: 380px; border-right: 1px solid #f0f0f0; background: white; display: flex; flex-direction: column;">
+          <div class="em-sidebar-head" style="padding: 1.5rem; border-bottom: 1px solid #f0f0f0;">
+            <h2 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--dark);">Messages</h2>
+            <div style="margin-top: 1rem; position: relative;">
+              <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #bbb; font-size: 0.8rem;"></i>
+              <input 
+                type="text" 
+                [ngModel]="searchQuery" 
+                (ngModelChange)="onSearchChange($event)"
+                placeholder="Rechercher une entreprise ou une offre..." 
+                style="width: 100%; padding: 0.6rem 1rem 0.6rem 2.5rem; border-radius: 12px; border: 1.5px solid #f0f0f0; font-size: 0.85rem; background: #fafafa;"
+              >
+
+              <!-- Search Results Overlay -->
+              <div *ngIf="isSearching" class="em-search-results" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 12px; border: 1.5px solid #efefef; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 100; margin-top: 0.5rem; max-height: 300px; overflow-y: auto;">
+                <div *ngIf="filteredResults.length === 0" style="padding: 1.5rem; text-align: center; color: #bbb; font-size: 0.85rem;">
+                  Aucun résultat trouvé.
+                </div>
+                
+                <div *ngFor="let res of filteredResults" (click)="selectResult(res)" class="em-search-item" style="padding: 0.8rem 1rem; border-bottom: 1px solid #f8fafc; cursor: pointer; display: flex; align-items: center; gap: 0.8rem; transition: background 0.2s;">
+                  <div class="ds-nav-avatar" style="width: 32px; height: 32px; font-size: 0.7rem;">
+                    <img *ngIf="res.other_user?.profile_photo_url" [src]="res.other_user?.profile_photo_url">
+                    <span *ngIf="!res.other_user?.profile_photo_url">{{ getInitials(res.other_user?.name) }}</span>
+                  </div>
+                  <div style="flex: 1; overflow: hidden;">
+                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--dark);">{{ res.other_user?.name }}</div>
+                    <div style="font-size: 0.7rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ res.offre?.titre }}</div>
+                  </div>
+                  <span style="font-size: 0.6rem; background: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase;">Message</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="em-conv-list" style="flex: 1; overflow-y: auto;">
+            <div *ngIf="conversations.length === 0 && !loading" style="padding: 3rem; text-align: center; color: #bbb;">
+              <i class="fa-solid fa-comment-slash" style="font-size: 2.5rem; opacity: 0.3; margin-bottom: 1rem; display: block;"></i>
+              <p>Aucune conversation pour le moment.</p>
+            </div>
+
+            <button
+              *ngFor="let item of conversations"
+              (click)="openConversation(item.id)"
+              class="em-conv-item"
+              [class.active]="selectedConversationId === item.id"
+              style="width: 100%; text-align: left; padding: 1.2rem 1.5rem; border: none; background: transparent; display: flex; gap: 1rem; cursor: pointer; transition: all 0.2s; border-bottom: 1px solid #f8fafc;"
+            >
+              <div style="position: relative; flex-shrink: 0;">
+                <div class="ds-nav-avatar" style="width: 52px; height: 52px; border-radius: 16px;">
+                  <img *ngIf="item.other_user?.profile_photo_url" [src]="item.other_user?.profile_photo_url" style="width: 100%; height: 100%; object-fit: cover; border-radius: 16px;">
+                  <span *ngIf="!item.other_user?.profile_photo_url">{{ getInitials(item.other_user?.name) }}</span>
+                </div>
+                <div *ngIf="item.unread_count > 0" class="ds-action-badge" style="position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border: 2px solid white;">
+                  {{ item.unread_count }}
+                </div>
+              </div>
+              <div style="flex: 1; overflow: hidden;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2px;">
+                  <strong style="font-size: 0.95rem; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ item.other_user?.name }}</strong>
+                  <span style="font-size: 0.7rem; color: #bbb; font-weight: 500;">{{ formatConversationDate((item.last_message_at || item.created_at) ?? null) }}</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--rose); margin-bottom: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;">{{ item.offre.titre }}</div>
+                <div style="font-size: 0.85rem; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4;">{{ getConversationPreview(item.last_message) }}</div>
+              </div>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Message Thread -->
+        <section class="em-thread" style="flex: 1; display: flex; flex-direction: column; background: #fcfcfd; position: relative;">
+          <!-- Thread Head -->
+          <header *ngIf="activeConversation" style="padding: 1.2rem 2rem; background: white; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; z-index: 10;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <button class="ds-burger" (click)="selectedConversationId = null" style="display: none;"><i class="fa-solid fa-arrow-left"></i></button>
+              <div class="ds-nav-avatar" style="width: 44px; height: 44px; border-radius: 12px;">
+                <img *ngIf="activeConversation.other_user?.profile_photo_url" [src]="activeConversation.other_user?.profile_photo_url" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+                <span *ngIf="!activeConversation.other_user?.profile_photo_url">{{ getInitials(activeConversation.other_user?.name) }}</span>
+              </div>
+              <div>
+                <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--dark);">{{ activeConversation.other_user?.name }}</h3>
+                <div style="font-size: 0.75rem; color: #888; display: flex; align-items: center; gap: 0.5rem; margin-top: 2px;">
+                  <span>Offre :</span>
+                  <strong style="color: var(--rose);">{{ activeConversation.offre.titre }}</strong>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Messages Area -->
+          <div class="em-messages-body" #scrollFrame style="flex: 1; overflow-y: auto; padding: 2.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+            <div *ngIf="!activeConversation && !loadingConversation" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #bbb; text-align: center;">
+              <div style="width: 100px; height: 100px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin-bottom: 1.5rem; opacity: 0.5;">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+              <h3 style="color: var(--dark); font-weight: 800;">Vos messages StageLink</h3>
+              <p style="max-width: 300px; line-height: 1.6;">Sélectionnez une conversation avec une entreprise pour commencer à discuter.</p>
+            </div>
+
+            <div *ngIf="loadingConversation" style="flex: 1; display: flex; align-items: center; justify-content: center;">
+              <div class="cp-state cp-state-loading" style="background: white; border-radius: 50px; padding: 1rem 2rem;">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                <span>Chargement...</span>
+              </div>
+            </div>
+
+            <ng-container *ngIf="activeConversation && !loadingConversation">
+              <div *ngFor="let msg of activeConversation.messages" 
+                   [class.em-msg-mine]="msg.is_mine" 
+                   [class.em-msg-other]="!msg.is_mine"
+                   style="display: flex; flex-direction: column; max-width: 70%;"
+                   [style.align-self]="msg.is_mine ? 'flex-end' : 'flex-start'"
+              >
+                <div class="em-msg-bubble" 
+                     [style.background]="msg.is_mine ? 'var(--plum)' : 'white'"
+                     [style.color]="msg.is_mine ? 'white' : 'var(--dark)'"
+                     [style.box-shadow]="msg.is_mine ? '0 10px 25px rgba(97,45,83,0.2)' : '0 4px 15px rgba(0,0,0,0.03)'"
+                     [style.border-radius]="msg.is_mine ? '20px 20px 4px 20px' : '20px 20px 20px 4px'"
+                     style="padding: 1.2rem 1.5rem; font-size: 0.95rem; line-height: 1.6; position: relative;"
+                >
+                  <div style="white-space: pre-wrap;">{{ msg.contenu }}</div>
+                  
+                  <div *ngIf="msg.attachment" class="em-attachment" style="margin-top: 1rem; padding: 0.8rem; background: rgba(0,0,0,0.05); border-radius: 12px; display: flex; align-items: center; gap: 0.8rem;">
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--rose);">
+                      <i class="fa-solid" [class.fa-file-pdf]="msg.attachment.is_pdf" [class.fa-file-image]="msg.attachment.is_image" [class.fa-paperclip]="!msg.attachment.is_pdf && !msg.attachment.is_image"></i>
+                    </div>
+                    <a [href]="msg.attachment.url" target="_blank" style="color: inherit; text-decoration: none; font-size: 0.85rem; font-weight: 700; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                      {{ msg.attachment.name }}
+                    </a>
+                  </div>
+                </div>
+                <div style="font-size: 0.65rem; color: #bbb; font-weight: 600; margin-top: 6px; display: flex; align-items: center; gap: 4px;" [style.justify-content]="msg.is_mine ? 'flex-end' : 'flex-start'">
+                  {{ msg.created_at | date:'HH:mm' }}
+                  
+                  <span *ngIf="msg.is_mine" [title]="msg.lu_le ? 'Message vu' : 'Message envoyé'" style="display: flex; align-items: center;">
+                    <i class="fa-solid" [class.fa-check]="!msg.lu_le" [class.fa-check-double]="msg.lu_le" 
+                       [style.color]="msg.lu_le ? '#0084ff' : '#bbb'" 
+                       style="font-size: 0.75rem; margin-left: 4px;"></i>
+                  </span>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- Composer -->
+          <footer *ngIf="activeConversation && !loadingConversation" style="padding: 1.5rem 2.5rem 2.5rem; background: transparent;">
+            <form (ngSubmit)="sendMessage()" class="em-composer">
+              <div class="em-composer-main">
+                <textarea
+                  [(ngModel)]="draftMessage"
+                  name="message"
+                  placeholder="Écrivez votre message..."
+                  class="em-composer-input"
+                  rows="1"
+                  (keydown.enter)="$event.preventDefault(); sendMessage()"
+                ></textarea>
+                
+                <button type="submit" [disabled]="!canSendMessage() || sending" class="em-send-btn">
+                  <i class="fa-solid" [class]="sending ? 'fa-spinner fa-spin' : 'fa-paper-plane'" style="font-size: 1.1rem;"></i>
+                </button>
+              </div>
+              
+              <div class="em-composer-footer">
+                <div class="em-composer-tools">
+                  <input #fileInput type="file" hidden accept=".jpg,.jpeg,.png,.webp,.pdf" (change)="onAttachmentSelected($event)">
+                  <button type="button" (click)="fileInput.click()" class="ds-btn-icon em-composer-tool" title="Joindre un fichier">
+                    <i class="fa-solid fa-paperclip"></i>
+                  </button>
+                  <div class="em-emoji-wrap">
+                    <button type="button" (click)="toggleEmojiPicker($event)" class="ds-btn-icon em-composer-tool" title="Emojis">
+                      <i class="fa-regular fa-face-smile"></i>
+                    </button>
+                    <div *ngIf="emojiOpen" class="em-emoji-picker">
+                      <button *ngFor="let emoji of emojis" type="button" class="em-emoji-option" (click)="appendEmoji(emoji)">
+                        {{ emoji }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div *ngIf="selectedAttachment" class="em-attachment-chip">
+                  <div class="em-attachment-thumb" *ngIf="selectedAttachmentPreviewUrl; else etudiantAttachmentIcon">
+                    <img [src]="selectedAttachmentPreviewUrl" alt="Aperçu du fichier">
+                  </div>
+                  <ng-template #etudiantAttachmentIcon>
+                    <div class="em-attachment-thumb em-attachment-icon">
+                      <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                  </ng-template>
+                  <div class="em-attachment-meta">
+                    <strong>{{ selectedAttachment.name }}</strong>
+                    <span>{{ formatFileSize(selectedAttachment.size) || 'Pièce jointe' }}</span>
+                  </div>
+                  <button (click)="removeAttachment()" type="button" class="em-attachment-remove" title="Retirer le fichier">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </footer>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+
+

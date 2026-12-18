@@ -1,0 +1,388 @@
+<!-- dashboard-admin.html -->
+<div class="adm-shell">
+
+  <!-- ═══ SIDEBAR (intégré directement) ═══ -->
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="adm-main">
+
+    <!-- Topbar -->
+    <header class="adm-topbar">
+      <div class="adm-topbar-left">
+        <h1 class="adm-topbar-title">StageLink Admin</h1>
+        <p class="adm-topbar-sub">Supervision globale de la plateforme</p>
+      </div>
+      <div class="adm-topbar-center">
+        <div class="adm-search-shell" [class.is-open]="searchOpen">
+          <div class="adm-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              placeholder="Rechercher un utilisateur, une offre, une candidature..."
+              [ngModel]="searchQuery"
+              (ngModelChange)="onSearchChange($event)"
+              (focus)="onSearchFocus()"
+              (blur)="onSearchBlur()"
+              (keydown.enter)="openFirstSearchResult($event)"
+            />
+            <button
+              type="button"
+              class="adm-search-clear"
+              *ngIf="searchQuery"
+              (mousedown)="$event.preventDefault()"
+              (click)="clearSearch($event)"
+              aria-label="Effacer la recherche"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="adm-search-dropdown" *ngIf="searchOpen" (mousedown)="keepSearchOpen()">
+            <div class="adm-search-state" *ngIf="searching">
+              <div class="adm-loader"></div>
+              <span>Recherche en cours...</span>
+            </div>
+
+            <div class="adm-search-state adm-search-state--error" *ngIf="!searching && searchError">
+              {{ searchError }}
+            </div>
+
+            <div class="adm-search-state" *ngIf="!searching && !searchError && searchQuery.trim().length < 2">
+              Tapez au moins 2 caractères pour lancer la recherche.
+            </div>
+
+            <ng-container *ngIf="!searching && !searchError && searchQuery.trim().length >= 2">
+              <div class="adm-search-group" *ngIf="searchResults.users.length > 0">
+                <div class="adm-search-group-head">
+                  <span>Utilisateurs</span>
+                  <span>{{ searchResults.users.length }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="adm-search-item"
+                  *ngFor="let result of searchResults.users"
+                  (click)="openSearchResult(result)"
+                >
+                  <span class="adm-search-item-icon adm-search-item-icon--user">
+                    <i class="fa-solid fa-user"></i>
+                  </span>
+                  <span class="adm-search-item-text">
+                    <strong>{{ result.title }}</strong>
+                    <small>{{ result.subtitle }}</small>
+                  </span>
+                  <span class="adm-search-item-meta">
+                    <em>{{ result.meta }}</em>
+                    <small>{{ result.status }}</small>
+                  </span>
+                </button>
+              </div>
+
+              <div class="adm-search-group" *ngIf="searchResults.offres.length > 0">
+                <div class="adm-search-group-head">
+                  <span>Offres</span>
+                  <span>{{ searchResults.offres.length }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="adm-search-item"
+                  *ngFor="let result of searchResults.offres"
+                  (click)="openSearchResult(result)"
+                >
+                  <span class="adm-search-item-icon adm-search-item-icon--offre">
+                    <i class="fa-solid fa-briefcase"></i>
+                  </span>
+                  <span class="adm-search-item-text">
+                    <strong>{{ result.title }}</strong>
+                    <small>{{ result.subtitle }}</small>
+                  </span>
+                  <span class="adm-search-item-meta">
+                    <em>{{ result.meta }}</em>
+                    <small>{{ result.status }}</small>
+                  </span>
+                </button>
+              </div>
+
+              <div class="adm-search-group" *ngIf="searchResults.candidatures.length > 0">
+                <div class="adm-search-group-head">
+                  <span>Candidatures</span>
+                  <span>{{ searchResults.candidatures.length }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="adm-search-item"
+                  *ngFor="let result of searchResults.candidatures"
+                  (click)="openSearchResult(result)"
+                >
+                  <span class="adm-search-item-icon adm-search-item-icon--candidature">
+                    <i class="fa-solid fa-paper-plane"></i>
+                  </span>
+                  <span class="adm-search-item-text">
+                    <strong>{{ result.title }}</strong>
+                    <small>{{ result.subtitle }}</small>
+                  </span>
+                  <span class="adm-search-item-meta">
+                    <em>{{ result.meta }}</em>
+                    <small>{{ result.status }}</small>
+                  </span>
+                </button>
+              </div>
+
+              <div class="adm-search-empty" *ngIf="!hasSearchResults">
+                Aucun resultat trouve pour cette recherche.
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+      <div class="adm-topbar-right">
+        <app-notification-bell></app-notification-bell>
+        <div class="adm-user-menu">
+          <button
+            type="button"
+            class="adm-avatar adm-avatar-btn"
+            [class.is-open]="userMenuOpen"
+            (click)="toggleUserMenu($event)"
+            aria-label="Ouvrir le menu utilisateur"
+          >
+            {{ getInitials() }}
+          </button>
+
+          <div class="adm-user-dropdown" *ngIf="userMenuOpen">
+            <div class="adm-user-dropdown-head">
+              <strong>{{ data?.user?.name ?? 'Administrateur' }}</strong>
+              <span>{{ data?.user?.email ?? 'admin@stagelink' }}</span>
+            </div>
+
+            <button type="button" class="adm-user-dropdown-action" (click)="logout()">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+              <span>Déconnexion</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="adm-content">
+
+      <div class="adm-state-loading" *ngIf="loading">
+        <div class="adm-loader"></div>
+        <span>Synchronisation du dashboard…</span>
+      </div>
+
+      <div class="adm-state-error" *ngIf="error && !loading">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ error }}
+        <button (click)="loadDashboard()">Réessayer</button>
+      </div>
+
+      <ng-container *ngIf="data && !loading">
+
+        <!-- Quick Actions -->
+        <section class="adm-section">
+          <h2 class="adm-section-label">Actions rapides</h2>
+          <div class="adm-quick-row">
+            <a routerLink="/admin/users" class="adm-quick-btn">
+              <div class="adm-quick-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </div>
+              <span>Ajouter un compte</span>
+            </a>
+            <a routerLink="/admin/users" class="adm-quick-btn">
+              <div class="adm-quick-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <span>Gérer utilisateurs</span>
+            </a>
+            <a routerLink="/admin/offres" class="adm-quick-btn">
+              <div class="adm-quick-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2"/>
+                  <path d="M16 7V5a2 2 0 0 0-4 0v2"/>
+                </svg>
+              </div>
+              <span>Modérer offres</span>
+            </a>
+            <a routerLink="/admin/candidatures" class="adm-quick-btn">
+              <div class="adm-quick-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </div>
+              <span>Candidatures</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- KPI Stats -->
+        <div class="adm-kpi-row">
+          <a routerLink="/admin/users" class="adm-kpi">
+            <div class="adm-kpi-value">{{ data.stats?.['users_total'] ?? 0 }}</div>
+            <div class="adm-kpi-label">Utilisateurs</div>
+          </a>
+          <a routerLink="/admin/offres" class="adm-kpi">
+            <div class="adm-kpi-value">{{ data.stats?.['offres_publiees_total'] ?? 0 }}<span class="adm-kpi-unit"> publiées</span></div>
+            <div class="adm-kpi-label">Offres de stage</div>
+          </a>
+          <a routerLink="/admin/candidatures" class="adm-kpi">
+            <div class="adm-kpi-value">{{ data.stats?.['candidatures_total'] ?? 0 }}</div>
+            <div class="adm-kpi-label">Candidatures</div>
+          </a>
+        </div>
+
+        <!-- Main grid -->
+        <div class="adm-main-grid">
+
+          <!-- Colonne gauche -->
+          <div class="adm-left-col">
+
+            <!-- Répartition rôles -->
+            <div class="adm-card">
+              <div class="adm-card-head">
+                <h3 class="adm-card-title">Répartition des rôles</h3>
+                <span class="adm-card-meta">{{ today }}</span>
+              </div>
+              <div class="adm-role-list">
+                <div class="adm-role-row">
+                  <div class="adm-role-label">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                      <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                    </svg>
+                    Étudiants
+                  </div>
+                  <div class="adm-role-bar-wrap">
+                    <div class="adm-role-bar adm-bar-blue" [style.width.%]="getRolePct('etudiants_total')"></div>
+                  </div>
+                  <span class="adm-role-count">{{ data.stats?.['etudiants_total'] ?? 0 }}</span>
+                </div>
+                <div class="adm-role-row">
+                  <div class="adm-role-label">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="2" y="7" width="20" height="14" rx="2"/>
+                      <path d="M16 7V5a2 2 0 0 0-4 0v2"/>
+                    </svg>
+                    Entreprises
+                  </div>
+                  <div class="adm-role-bar-wrap">
+                    <div class="adm-role-bar adm-bar-purple" [style.width.%]="getRolePct('entreprises_total')"></div>
+                  </div>
+                  <span class="adm-role-count">{{ data.stats?.['entreprises_total'] ?? 0 }}</span>
+                </div>
+                <div class="adm-role-row">
+                  <div class="adm-role-label">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    Admins
+                  </div>
+                  <div class="adm-role-bar-wrap">
+                    <div class="adm-role-bar adm-bar-red" [style.width.%]="getRolePct('admins_total')"></div>
+                  </div>
+                  <span class="adm-role-count">{{ data.stats?.['admins_total'] ?? 0 }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Catalogue offres -->
+            <div class="adm-card">
+              <div class="adm-card-head">
+                <h3 class="adm-card-title">Catalogue Offres</h3>
+                <a routerLink="/admin/offres" class="adm-card-link">Voir tout →</a>
+              </div>
+              <div class="adm-offer-grid">
+                <div class="adm-offer-tile adm-tile-green">
+                  <div class="adm-offer-tile-val">{{ data.stats?.['offres_publiees_total'] ?? 0 }}</div>
+                  <div class="adm-offer-tile-label">Publiées</div>
+                </div>
+                <div class="adm-offer-tile adm-tile-yellow">
+                  <div class="adm-offer-tile-val">{{ data.stats?.['offres_brouillon_total'] ?? 0 }}</div>
+                  <div class="adm-offer-tile-label">Brouillon</div>
+                </div>
+                <div class="adm-offer-tile adm-tile-red">
+                  <div class="adm-offer-tile-val">{{ data.stats?.['offres_fermees_total'] ?? 0 }}</div>
+                  <div class="adm-offer-tile-label">Fermées</div>
+                </div>
+                <div class="adm-offer-tile adm-tile-gray">
+                  <div class="adm-offer-tile-val">{{ data.stats?.['offres_total'] ?? 0 }}</div>
+                  <div class="adm-offer-tile-label">Total</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Colonne droite sombre -->
+          <div class="adm-right-col">
+
+            <div class="adm-dark-card">
+              <div class="adm-dark-card-head">
+                <span class="adm-dark-label">Compte connecté</span>
+              </div>
+              <div class="adm-admin-identity">
+                <div class="adm-admin-av">{{ getInitials() }}</div>
+                <div>
+                  <div class="adm-admin-name">{{ data.user.name }}</div>
+                  <div class="adm-admin-email">{{ data.user.email }}</div>
+                  <div class="adm-admin-role">{{ data.role }}</div>
+                </div>
+              </div>
+            </div>
+
+            <a routerLink="/admin/candidatures" class="adm-event-card">
+              <div class="adm-event-body">
+                <div class="adm-event-title">Candidatures en attente</div>
+                <div class="adm-event-sub">Examen et traitement des dossiers</div>
+              </div>
+              <div class="adm-event-time">
+                <span class="adm-event-num">{{ data.stats?.['candidatures_en_attente_total'] ?? data.stats?.['candidatures_total'] ?? 0 }}</span>
+                <span class="adm-event-unit">dossiers</span>
+              </div>
+              <div class="adm-event-arrow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+                </svg>
+              </div>
+            </a>
+
+            <a routerLink="/admin/offres" class="adm-event-card adm-event-card--light">
+              <div class="adm-event-body">
+                <div class="adm-event-title">Offres publiées</div>
+                <div class="adm-event-sub">Visibles côté étudiant</div>
+              </div>
+              <div class="adm-event-time">
+                <span class="adm-event-num">{{ data.stats?.['offres_publiees_total'] ?? 0 }}</span>
+                <span class="adm-event-unit">offres</span>
+              </div>
+              <div class="adm-event-arrow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+                </svg>
+              </div>
+            </a>
+
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+  </div>
+</div>

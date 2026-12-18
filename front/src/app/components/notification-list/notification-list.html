@@ -1,0 +1,458 @@
+<ng-container *ngIf="role === 'admin'; else standardNotificationsLayout">
+  <div class="adm-layout">
+    <app-admin-sidebar></app-admin-sidebar>
+
+    <main class="adm-main">
+      <header class="adm-header">
+        <div>
+          <h1 class="adm-header-title">Notifications</h1>
+          <p class="adm-header-sub">Consultez et gerez toutes les notifications de la plateforme.</p>
+        </div>
+
+        <div class="adm-notif-header-actions">
+          <div class="adm-search-wrap adm-notif-search">
+            <i class="fa-solid fa-search"></i>
+            <input
+              type="text"
+              placeholder="Rechercher une notification..."
+              [(ngModel)]="searchQuery"
+              (ngModelChange)="onSearchChange($event)"
+            >
+          </div>
+
+          <button class="adm-btn adm-btn--primary" (click)="markAllRead()" *ngIf="notifications.length > 0">
+            <i class="fa-solid fa-check-double"></i>
+            <span>Tout marquer comme lu</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="adm-body adm-body--list adm-notif-body">
+        <div class="adm-card adm-notif-card">
+          <div class="notif-tabs notif-tabs--admin">
+            <button class="notif-tab" [class.active]="currentFilter === 'all'" (click)="setFilter('all')">
+              Toutes les notifications
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'unread'" (click)="setFilter('unread')">
+              Non lues
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'recent'" (click)="setFilter('recent')">
+              Recents
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'positive'" (click)="setFilter('positive')">
+              <i class="fa-solid fa-star notif-tab-icon notif-tab-icon--green"></i>
+              Avis positifs
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'negative'" (click)="setFilter('negative')">
+              <i class="fa-solid fa-star-half-stroke notif-tab-icon notif-tab-icon--red"></i>
+              Avis negatifs
+            </button>
+          </div>
+        </div>
+
+        <div class="adm-card adm-card--list adm-notif-list-card" *ngIf="loading && notifications.length === 0">
+          <div class="notif-list notif-list--admin">
+            <div class="notif-item skeleton" *ngFor="let i of [1,2,3,4]">
+              <div class="notif-item-icon skeleton-pulse"></div>
+              <div class="notif-item-content">
+                <div class="skeleton-line skeleton-pulse notif-skeleton-title"></div>
+                <div class="skeleton-line skeleton-pulse notif-skeleton-line"></div>
+                <div class="skeleton-line skeleton-pulse notif-skeleton-line notif-skeleton-line--short"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card adm-card--list adm-notif-list-card" *ngIf="!loading && notifications.length === 0">
+          <div class="notif-empty adm-notif-empty ds-anim-2">
+            <div class="notif-empty-icon"><i class="fa-regular fa-bell-slash"></i></div>
+            <h3>Aucune notification</h3>
+            <p>
+              Vous etes a jour !
+              {{ currentFilter === 'unread' ? 'Aucune notification non lue.' : "Vous n'avez recu aucune notification pour le moment." }}
+            </p>
+          </div>
+        </div>
+
+        <div class="adm-card adm-card--list adm-notif-list-card" *ngIf="notifications.length > 0">
+          <div class="notif-list ds-anim-2 notif-list--admin">
+            <div
+              class="notif-item"
+              *ngFor="let item of notifications"
+              [class.unread]="!item.is_read"
+              (click)="markAsRead(item)"
+              [class.notif-review]="item.notification?.type?.name === 'nouvel_avis'"
+            >
+              <ng-container *ngIf="item.notification?.type?.name === 'nouvel_avis'; else adminDefaultIcon">
+                <div class="notif-avatar-wrap">
+                  <img
+                    *ngIf="item.notification?.metadata?.etudiant_avatar; else adminInitials"
+                    [src]="item.notification?.metadata?.etudiant_avatar"
+                    class="notif-avatar"
+                    alt="avatar"
+                  >
+                  <ng-template #adminInitials>
+                    <div class="notif-avatar-initials">{{ item.notification?.metadata?.etudiant_name?.charAt(0) }}</div>
+                  </ng-template>
+                  <div class="notif-avatar-badge"><i class="fa-solid fa-star"></i></div>
+                </div>
+              </ng-container>
+
+              <ng-template #adminDefaultIcon>
+                <div
+                  class="notif-item-icon"
+                  [style.color]="item.notification?.type?.color || '#8b5cf6'"
+                  [style.background-color]="(item.notification?.type?.color || '#8b5cf6') + '20'"
+                >
+                  <i [class]="'fa-solid fa-' + (item.notification?.type?.icon || 'bell')"></i>
+                </div>
+              </ng-template>
+
+              <div class="notif-item-content">
+                <div class="notif-item-head">
+                  <span class="notif-item-title">{{ item.notification?.title || 'Nouvelle notification' }}</span>
+                  <span class="notif-item-time">{{ item.created_at | date:'short' }}</span>
+                </div>
+
+                <div class="notif-stars" *ngIf="item.notification?.type?.name === 'nouvel_avis'">
+                  <i class="fa-solid fa-star" *ngFor="let s of getStars(item.notification?.metadata?.note)" [class.filled]="s === 1"></i>
+                  <span class="notif-rating-val">{{ item.notification?.metadata?.note }}/5</span>
+                </div>
+
+                <div class="notif-item-body">
+                  {{ item.notification?.content }}
+                </div>
+
+                <div class="notif-comment-snippet" *ngIf="item.notification?.metadata?.commentaire">
+                  <i class="fa-solid fa-quote-left"></i>
+                  {{ item.notification?.metadata?.commentaire | slice:0:100 }}{{ item.notification?.metadata?.commentaire?.length > 100 ? '...' : '' }}
+                </div>
+              </div>
+
+              <div class="notif-item-actions">
+                <div class="notif-unread-dot" *ngIf="!item.is_read"></div>
+                <button class="notif-delete-btn" (click)="deleteNotif(item, $event)" title="Supprimer">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="notif-load-more" *ngIf="hasMore">
+            <button class="adm-btn adm-btn--ghost" (click)="loadMore()" [disabled]="loading">
+              <i class="fa-solid fa-circle-notch fa-spin" *ngIf="loading"></i>
+              {{ loading ? 'Chargement...' : 'Charger plus' }}
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</ng-container>
+
+<ng-template #standardNotificationsLayout>
+  <div class="ds-root" [class.sidebar-collapsed]="sidebarCollapsed" [class.sidebar-open]="mobileSidebarOpen" [attr.role]="role">
+    <aside class="ec-sidebar">
+      <div class="ec-sidebar-inner" *ngIf="role === 'entreprise'">
+        <div class="ec-sidebar-top">
+          <a routerLink="/" class="ec-logo">
+            <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+          </a>
+          <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+
+        <div class="ep-user">
+          <div class="ep-avatar-wrap">
+            <div class="ep-avatar">
+              <img *ngIf="user?.profile_photo_url; else sidebarInitialsEnt" [src]="user?.profile_photo_url" alt="avatar">
+              <ng-template #sidebarInitialsEnt>{{ getInitials() }}</ng-template>
+            </div>
+            <div class="ep-avatar-online"></div>
+          </div>
+          <div class="ep-user-info">
+            <strong>{{ user?.name || 'Entreprise' }}</strong>
+          </div>
+        </div>
+
+        <nav class="ec-nav">
+          <div class="ec-nav-label">Menu Principal</div>
+          <a routerLink="/entreprise/dashboard" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+            <span>Vue d'ensemble</span>
+          </a>
+          <a routerLink="/entreprise/offres" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+            <span>Gestion des offres</span>
+          </a>
+          <a routerLink="/entreprise/candidatures" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-users-viewfinder"></i></span>
+            <span>Candidatures</span>
+          </a>
+          <a routerLink="/entreprise/messages" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-envelope-open-text"></i></span>
+            <span>Messagerie</span>
+            <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+          </a>
+
+          <div class="ec-nav-label">Gestion</div>
+          <a routerLink="/entreprise/profil" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-building"></i></span>
+            <span>Profil Entreprise</span>
+          </a>
+          <a routerLink="/entreprise/parametres" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-gears"></i></span>
+            <span>Parametres</span>
+          </a>
+
+          <div class="ec-nav-label">Compte</div>
+          <button class="ec-nav-item ec-nav-logout" type="button" (click)="logout()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-power-off"></i></span>
+            <span>Deconnexion</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="ec-sidebar-inner" *ngIf="role === 'etudiant'">
+        <div class="ec-sidebar-top">
+          <a routerLink="/" class="ec-logo">
+            <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+          </a>
+          <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+
+        <div class="ep-user">
+          <div class="ep-avatar-wrap">
+            <div class="ep-avatar">
+              <img *ngIf="user?.profile_photo_url; else sidebarInitialsEtu" [src]="user?.profile_photo_url" alt="avatar">
+              <ng-template #sidebarInitialsEtu>{{ getInitials() }}</ng-template>
+            </div>
+            <div class="ep-avatar-online"></div>
+          </div>
+          <div class="ep-user-info">
+            <strong>{{ user?.name || 'Etudiant' }}</strong>
+          </div>
+        </div>
+
+        <nav class="ec-nav">
+          <div class="ec-nav-label">Principal</div>
+          <a routerLink="/etudiant/dashboard" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+            <span>Dashboard</span>
+          </a>
+          <a routerLink="/etudiant/profil" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+            <span>Mon profil</span>
+          </a>
+          <a routerLink="/etudiant/cv" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+            <span>Mon CV</span>
+          </a>
+          <a routerLink="/offres" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+            <span>Offres de stage</span>
+          </a>
+          <a routerLink="/etudiant/candidatures" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+            <span>Mes candidatures</span>
+          </a>
+          <a routerLink="/etudiant/messages" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+            <span>Messagerie</span>
+            <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+          </a>
+
+          <div class="ec-nav-label">Outils</div>
+          <a routerLink="/etudiant/skill-gap" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+            <span>Skill Gap</span>
+          </a>
+          <a routerLink="/etudiant/badges" class="ec-nav-item" (click)="closeMobileSidebar()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+            <span>Badges</span>
+          </a>
+
+          <div class="ec-nav-label">Compte</div>
+          <button class="ec-nav-item ec-nav-logout" type="button" (click)="logout()">
+            <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+            <span>Deconnexion</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="ds-main">
+      <header class="ds-navbar">
+        <button class="ds-burger" type="button" (click)="openMobileSidebar()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="ds-breadcrumb">
+          <span class="ds-bc-home"><i class="fa-solid fa-house"></i></span>
+          <i class="fa-solid fa-chevron-right ds-bc-sep"></i>
+          <span class="ds-bc-current">Notifications</span>
+        </div>
+
+        <div class="ds-search">
+          <i class="fa-solid fa-search ds-search-icon"></i>
+          <input
+            type="text"
+            class="ds-search-input"
+            placeholder="Rechercher une notification..."
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange($event)"
+          >
+        </div>
+
+        <div class="ds-navbar-actions">
+          <app-notification-bell></app-notification-bell>
+
+          <div class="ds-avatar-menu-wrap">
+            <button class="ds-avatar-trigger" type="button" (click)="toggleAvatarMenu()">
+              <div class="ds-avatar-wrap">
+                <div class="ds-nav-avatar">
+                  <img *ngIf="user?.profile_photo_url; else topInitials" [src]="user?.profile_photo_url" alt="avatar">
+                  <ng-template #topInitials>{{ getInitials() }}</ng-template>
+                </div>
+                <div class="ds-avatar-online"></div>
+              </div>
+            </button>
+            <div class="ds-avatar-dropdown" [class.open]="avatarMenuOpen">
+              <button class="ds-avatar-dropdown-item ds-avatar-dropdown-item-logout" type="button" (click)="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Deconnexion</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="ds-content">
+        <div class="ds-card ds-anim-1 notif-header-card">
+          <div class="notif-header-inner">
+            <div class="notif-title-section">
+              <div class="notif-icon-wrap">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div>
+                <h1 class="notif-title">Historique des notifications</h1>
+                <p class="notif-subtitle">Gardez un oeil sur l'activite de votre compte.</p>
+              </div>
+            </div>
+            <div class="notif-actions">
+              <button class="primary-btn-unified" (click)="markAllRead()" *ngIf="notifications.length > 0">
+                <i class="fa-solid fa-check-double"></i> Tout marquer comme lu
+              </button>
+            </div>
+          </div>
+
+          <div class="notif-tabs">
+            <button class="notif-tab" [class.active]="currentFilter === 'all'" (click)="setFilter('all')">
+              Toutes les notifications
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'unread'" (click)="setFilter('unread')">
+              Non lues
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'recent'" (click)="setFilter('recent')">
+              Recents
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'positive'" (click)="setFilter('positive')">
+              <i class="fa-solid fa-star notif-tab-icon notif-tab-icon--green"></i> Avis positifs
+            </button>
+            <button class="notif-tab" [class.active]="currentFilter === 'negative'" (click)="setFilter('negative')">
+              <i class="fa-solid fa-star-half-stroke notif-tab-icon notif-tab-icon--red"></i> Avis negatifs
+            </button>
+          </div>
+        </div>
+
+        <div class="notif-list" *ngIf="loading && notifications.length === 0">
+          <div class="notif-item skeleton" *ngFor="let i of [1,2,3,4]">
+            <div class="notif-item-icon skeleton-pulse"></div>
+            <div class="notif-item-content">
+              <div class="skeleton-line skeleton-pulse notif-skeleton-title"></div>
+              <div class="skeleton-line skeleton-pulse notif-skeleton-line"></div>
+              <div class="skeleton-line skeleton-pulse notif-skeleton-line notif-skeleton-line--short"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notif-empty ds-anim-2" *ngIf="!loading && notifications.length === 0">
+          <div class="notif-empty-icon"><i class="fa-regular fa-bell-slash"></i></div>
+          <h3>Aucune notification</h3>
+          <p>
+            Vous etes a jour !
+            {{ currentFilter === 'unread' ? 'Aucune notification non lue.' : "Vous n'avez recu aucune notification pour le moment." }}
+          </p>
+        </div>
+
+        <div class="notif-list ds-anim-2" *ngIf="notifications.length > 0">
+          <div
+            class="notif-item"
+            *ngFor="let item of notifications"
+            [class.unread]="!item.is_read"
+            (click)="markAsRead(item)"
+            [class.notif-review]="item.notification?.type?.name === 'nouvel_avis'"
+          >
+            <ng-container *ngIf="item.notification?.type?.name === 'nouvel_avis'; else defaultIcon">
+              <div class="notif-avatar-wrap">
+                <img *ngIf="item.notification?.metadata?.etudiant_avatar; else initials" [src]="item.notification?.metadata?.etudiant_avatar" class="notif-avatar" alt="avatar">
+                <ng-template #initials>
+                  <div class="notif-avatar-initials">{{ item.notification?.metadata?.etudiant_name?.charAt(0) }}</div>
+                </ng-template>
+                <div class="notif-avatar-badge"><i class="fa-solid fa-star"></i></div>
+              </div>
+            </ng-container>
+
+            <ng-template #defaultIcon>
+              <div
+                class="notif-item-icon"
+                [style.color]="item.notification?.type?.color || '#8b5cf6'"
+                [style.background-color]="(item.notification?.type?.color || '#8b5cf6') + '20'"
+              >
+                <i [class]="'fa-solid fa-' + (item.notification?.type?.icon || 'bell')"></i>
+              </div>
+            </ng-template>
+
+            <div class="notif-item-content">
+              <div class="notif-item-head">
+                <span class="notif-item-title">{{ item.notification?.title || 'Nouvelle notification' }}</span>
+                <span class="notif-item-time">{{ item.created_at | date:'short' }}</span>
+              </div>
+
+              <div class="notif-stars" *ngIf="item.notification?.type?.name === 'nouvel_avis'">
+                <i class="fa-solid fa-star" *ngFor="let s of getStars(item.notification?.metadata?.note)" [class.filled]="s === 1"></i>
+                <span class="notif-rating-val">{{ item.notification?.metadata?.note }}/5</span>
+              </div>
+
+              <div class="notif-item-body">
+                {{ item.notification?.content }}
+              </div>
+
+              <div class="notif-comment-snippet" *ngIf="item.notification?.metadata?.commentaire">
+                <i class="fa-solid fa-quote-left"></i>
+                {{ item.notification?.metadata?.commentaire | slice:0:100 }}{{ item.notification?.metadata?.commentaire?.length > 100 ? '...' : '' }}
+              </div>
+            </div>
+
+            <div class="notif-item-actions">
+              <div class="notif-unread-dot" *ngIf="!item.is_read"></div>
+              <button class="notif-delete-btn" (click)="deleteNotif(item, $event)" title="Supprimer">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="notif-load-more" *ngIf="hasMore && notifications.length > 0">
+          <button class="ghost-btn-unified" (click)="loadMore()" [disabled]="loading">
+            <i class="fa-solid fa-circle-notch fa-spin" *ngIf="loading"></i>
+            {{ loading ? 'Chargement...' : 'Charger plus' }}
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+</ng-template>

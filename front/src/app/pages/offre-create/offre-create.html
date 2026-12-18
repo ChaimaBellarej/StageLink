@@ -1,0 +1,292 @@
+﻿<div class="ds-root" [class.sidebar-collapsed]="sidebarCollapsed" [class.sidebar-open]="mobileSidebarOpen">
+  <aside class="ec-sidebar">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <span class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </span>
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="userData?.profile_photo_url; else sidebarInitials" [src]="userData?.profile_photo_url"
+              alt="avatar" />
+            <ng-template #sidebarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ userData?.name || 'Entreprise' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Menu Principal</div>
+        <a routerLink="/entreprise/dashboard" class="ec-nav-item" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+          <span>Vue d'ensemble</span>
+        </a>
+        <a routerLink="/entreprise/offres" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()"
+          [routerLinkActiveOptions]="{exact: true}">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Gestion des offres</span>
+        </a>
+
+        <a routerLink="/entreprise/candidatures" class="ec-nav-item" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-users-viewfinder"></i></span>
+          <span>Candidatures</span>
+        </a>
+        <a routerLink="/entreprise/messages" class="ec-nav-item" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-envelope-open-text"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Gestion</div>
+        <a routerLink="/entreprise/profil" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-building"></i></span>
+          <span>Profil Entreprise</span>
+        </a>
+        <a routerLink="/entreprise/parametres" class="ec-nav-item" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gears"></i></span>
+          <span>Parametres</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button class="ec-nav-item ec-nav-logout" type="button" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-power-off"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <div class="ds-main">
+    <header class="ds-navbar">
+      <button class="ds-burger" (click)="openMobileSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div class="ds-breadcrumb">
+        <span class="ds-bc-home"><i class="fa-solid fa-house"></i></span>
+        <i class="fa-solid fa-chevron-right ds-bc-sep"></i>
+        <span class="ds-bc-current">{{ breadcrumbLabel }}</span>
+      </div>
+
+      <div class="ds-navbar-actions">
+        <app-notification-bell></app-notification-bell>
+
+        <div class="ds-avatar-menu-wrap">
+          <button class="ds-avatar-trigger" type="button" (click)="toggleAvatarMenu()">
+            <div class="ds-avatar-wrap">
+              <div class="ds-nav-avatar">
+                <img *ngIf="userData?.profile_photo_url; else topInitials" [src]="userData?.profile_photo_url"
+                  alt="avatar" />
+                <ng-template #topInitials>{{ getInitials() }}</ng-template>
+              </div>
+            </div>
+          </button>
+          <div class="ds-avatar-dropdown" [class.open]="avatarMenuOpen">
+            <button class="ds-avatar-dropdown-item" (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Deconnexion</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="ds-content">
+      <div class="ds-welcome ds-anim-1">
+        <div class="ds-welcome-text">
+          <h1 class="ds-welcome-title">{{ heroTitlePrefix }} <em>Offre</em></h1>
+          <p class="ds-welcome-sub">{{ heroSubtitle }}</p>
+        </div>
+      </div>
+
+      <div class="feedback error" *ngIf="error">{{ error }}</div>
+      <div class="feedback info" *ngIf="info">{{ info }}</div>
+
+      <div class="cp-state cp-state-loading ds-anim-2" *ngIf="pageLoading">
+        <i class="fa-solid fa-circle-notch fa-spin"></i>
+        <span>Chargement de l'offre...</span>
+      </div>
+
+      <div class="ds-form-card ds-anim-2" *ngIf="!pageLoading">
+        <form (ngSubmit)="onSubmit()">
+          <div class="ds-form-group">
+            <label class="ds-label">Titre de l'offre</label>
+            <input type="text" name="titre" [(ngModel)]="formData.titre" class="ds-input"
+              placeholder="Ex: Stage Fullstack Angular / Laravel" required />
+          </div>
+
+          <div class="ds-form-group">
+            <label class="ds-label">Description</label>
+            <textarea name="description" [(ngModel)]="formData.description" class="ds-textarea"
+              placeholder="Detaillez les missions et competences recherchees..." required></textarea>
+          </div>
+
+          <div class="ds-form-group">
+            <div class="ds-skill-builder">
+              <div class="ds-skill-builder-head">
+                <div>
+                  <label class="ds-label">Competences demandees</label>
+                  <p class="ds-skill-builder-sub">Ajoutez les competences attendues pour ce stage. Elles serviront au matching intelligent avec le profil de l'etudiant.</p>
+                </div>
+                <span class="ds-skill-count">{{ formData.competences_requises.length }} ajoutee{{ formData.competences_requises.length > 1 ? 's' : '' }}</span>
+              </div>
+
+              <div class="ds-skill-entry-grid">
+                <input
+                  type="text"
+                  name="skill_name"
+                  [(ngModel)]="skillDraft.nom"
+                  class="ds-input"
+                  placeholder="Ex: Angular, Laravel, SQL, Figma"
+                  (keydown.enter)="addSkillFromEnter($event)"
+                />
+
+                <div class="ds-skill-level-wrap">
+                  <div class="ds-skill-level-top">
+                    <span>Niveau attendu</span>
+                    <strong>{{ skillDraft.niveau }}%</strong>
+                  </div>
+                  <input
+                    type="range"
+                    name="skill_level"
+                    [(ngModel)]="skillDraft.niveau"
+                    min="0"
+                    max="100"
+                    step="5"
+                    class="ds-skill-range"
+                  />
+                </div>
+
+                <button type="button" class="ds-skill-add-btn" (click)="addRequiredSkill()">
+                  <i class="fa-solid fa-plus"></i>
+                  Ajouter
+                </button>
+              </div>
+
+              <div class="ds-skill-list" *ngIf="formData.competences_requises.length > 0">
+                <div class="ds-skill-pill" *ngFor="let skill of formData.competences_requises; let i = index">
+                  <div class="ds-skill-pill-text">
+                    <strong>{{ skill.nom }}</strong>
+                    <span>{{ skill.niveau }}% attendu</span>
+                  </div>
+                  <button type="button" class="ds-skill-remove-btn" (click)="removeRequiredSkill(i)">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="ds-form-group">
+              <label class="ds-label">Lieu</label>
+              <input type="text" name="lieu" [(ngModel)]="formData.lieu" class="ds-input"
+                placeholder="Ex: Tunis, Remote..." />
+            </div>
+
+            <div class="ds-form-group">
+              <label class="ds-label">Type de stage</label>
+              <select name="type_stage" [(ngModel)]="formData.type_stage" class="ds-select">
+                <option value="Stage PFE">Stage PFE</option>
+                <option value="Stage d'été">Stage d'été</option>
+                <option value="Stage PFA">Stage PFA</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="ds-form-group">
+              <label class="ds-label">Date limite</label>
+              <input type="date" name="date_limite" [(ngModel)]="formData.date_limite" class="ds-input" />
+            </div>
+
+            <div class="ds-form-group">
+              <label class="ds-label">Statut initial</label>
+              <select name="statut" [(ngModel)]="formData.statut" class="ds-select">
+                <option value="publiee">Publier directement</option>
+                <option value="brouillon">Enregistrer en brouillon</option>
+                <option value="fermee" *ngIf="isEditMode">Fermer l'offre</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ── Rémunération ── -->
+          <div class="ds-form-group">
+            <label class="ds-label">Rémunération</label>
+            <div class="ds-remun-card">
+              <!-- Toggle rémunéré / non rémunéré -->
+              <div class="ds-remun-toggle-row">
+                <button
+                  type="button"
+                  class="ds-remun-option"
+                  [class.active]="!estRemunere"
+                  (click)="estRemunere && toggleRemuneration()"
+                  id="btn-non-remunere"
+                >
+                  <span class="ds-remun-option-icon"><i class="fa-solid fa-hand-holding-heart"></i></span>
+                  <span class="ds-remun-option-label">Non rémunéré</span>
+                </button>
+                <button
+                  type="button"
+                  class="ds-remun-option ds-remun-option-paid"
+                  [class.active]="estRemunere"
+                  (click)="!estRemunere && toggleRemuneration()"
+                  id="btn-remunere"
+                >
+                  <span class="ds-remun-option-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
+                  <span class="ds-remun-option-label">Rémunéré</span>
+                </button>
+              </div>
+
+              <!-- Champ montant (affiché si rémunéré) -->
+              <div class="ds-remun-amount-wrap" *ngIf="estRemunere">
+                <label class="ds-remun-amount-label">
+                  <i class="fa-solid fa-coins"></i>
+                  Montant mensuel (DT)
+                </label>
+                <div class="ds-remun-input-row">
+                  <input
+                    type="number"
+                    name="remuneration"
+                    [(ngModel)]="formData.remuneration"
+                    class="ds-input ds-remun-input"
+                    placeholder="Ex: 400"
+                    min="0"
+                    step="50"
+                    id="input-remuneration"
+                  />
+                  <span class="ds-remun-currency">DT / mois</span>
+                </div>
+                <p class="ds-remun-hint">
+                  <i class="fa-solid fa-circle-info"></i>
+                  Ce montant sera visible par les étudiants sur l'annonce.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-form-actions">
+            <button type="submit" class="ds-btn-submit" [disabled]="loading">
+              {{ submitLabel }}
+            </button>
+            <a routerLink="/entreprise/offres" class="ds-btn-cancel">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+

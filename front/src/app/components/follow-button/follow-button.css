@@ -1,0 +1,92 @@
+/* ── Follow Button Premium ─────────────────────────────────────────────── */
+.vt-btn-follow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.4rem;
+  border-radius: 999px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid var(--st-plum, #612d53);
+  background: transparent;
+  color: var(--st-plum, #612d53);
+  min-width: 120px;
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  letter-spacing: 0.01em;
+}
+
+/* Shimmer effect on hover */
+.vt-btn-follow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.5s;
+}
+
+.vt-btn-follow:hover:not(:disabled)::before {
+  transform: translateX(100%);
+}
+
+/* Not following state hover */
+.vt-btn-follow:not(.following):not(.loading):hover {
+  background: var(--st-plum, #612d53);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(97, 45, 83, 0.3);
+}
+
+/* Following state */
+.vt-btn-follow.following {
+  background: var(--st-plum, #612d53);
+  color: white;
+  border-color: var(--st-plum, #612d53);
+}
+
+/* Following inner layout */
+.fb-following-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  position: relative;
+}
+
+.fb-unfollow-icon,
+.fb-label-hover {
+  display: none;
+}
+
+/* Hover on following → show unfollow UI */
+.vt-btn-follow.following:hover:not(:disabled) {
+  background: #c0392b;
+  border-color: #c0392b;
+  box-shadow: 0 6px 20px rgba(192, 57, 43, 0.3);
+  transform: translateY(-1px);
+}
+
+.vt-btn-follow.following:hover .fb-check-icon,
+.vt-btn-follow.following:hover .fb-label-default {
+  display: none;
+}
+
+.vt-btn-follow.following:hover .fb-unfollow-icon,
+.vt-btn-follow.following:hover .fb-label-hover {
+  display: inline;
+}
+
+/* Loading state */
+.vt-btn-follow.loading {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.vt-btn-follow:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}

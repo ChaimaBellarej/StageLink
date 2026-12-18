@@ -1,0 +1,518 @@
+<!-- etudiant-candidatures.html -->
+<div class="ec-root" [class.sidebar-collapsed]="sidebarCollapsed">
+
+  <!-- ════════════════════════════
+       SIDEBAR
+  ════════════════════════════ -->
+  <aside class="ec-sidebar" [class.is-mobile-open]="mobileSidebarOpen">
+    <div class="ec-sidebar-inner">
+
+      <div class="ec-sidebar-top">
+        <a routerLink="/" class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </a>
+
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()" title="Reduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+
+
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="profilePhotoUrl; else candidaturesSidebarInitials" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #candidaturesSidebarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ currentUserName || 'Etudiant' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+        <a routerLink="/etudiant/dashboard" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/etudiant/profil" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item active">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+        <div class="ec-nav-label">Compte</div>
+        <button type="button" class="ec-nav-item ec-nav-logout" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Déconnexion</span>
+        </button>
+      </nav>
+
+
+
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <!-- ════════════════════════════
+       MAIN
+  ════════════════════════════ -->
+  <main class="ec-main">
+
+    <app-student-topbar
+      currentLabel="Mes candidatures"
+      [profileName]="currentUserName"
+      [profilePhotoUrl]="profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+      <div studentTopbarActions class="ec-topbar-right">
+        <button class="ec-refresh-btn" (click)="loadCandidatures()" [class.spinning]="loading" title="Actualiser">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <a routerLink="/offres" class="ec-cta-btn">
+          <i class="fa-solid fa-plus"></i>
+          Nouvelle candidature
+        </a>
+      </div>
+    </app-student-topbar>
+
+    <div class="ec-content">
+
+      <!-- ── Hero banner ── -->
+      <div class="ec-hero ec-anim-1">
+        <div class="ec-hero-grid"></div>
+        <div class="ec-hero-orb ec-orb-1"></div>
+        <div class="ec-hero-orb ec-orb-2"></div>
+
+        <div class="ec-hero-left">
+          <div class="ec-hero-tag">
+            <span class="ec-hero-pulse"></span>
+            Suivi en temps réel
+          </div>
+          <h1 class="ec-hero-title">
+            Mes <em>candidatures</em>
+          </h1>
+          <p class="ec-hero-sub">Suivez l'avancement de vos candidatures et gérez votre pipeline de stages.</p>
+        </div>
+
+        <div class="ec-hero-counters">
+          <div class="ec-hc-item">
+            <div class="ec-hc-num">{{ candidatures.length }}</div>
+            <div class="ec-hc-label">Total</div>
+          </div>
+          <div class="ec-hc-sep"></div>
+          <div class="ec-hc-item">
+            <div class="ec-hc-num ec-hc-orange">{{ countByStatus('en_attente') }}</div>
+            <div class="ec-hc-label">En attente</div>
+          </div>
+          <div class="ec-hc-sep"></div>
+          <div class="ec-hc-item">
+            <div class="ec-hc-num ec-hc-green">{{ countByStatus('acceptee') }}</div>
+            <div class="ec-hc-label">Acceptées</div>
+          </div>
+          <div class="ec-hc-sep"></div>
+          <div class="ec-hc-item">
+            <div class="ec-hc-num ec-hc-red">{{ countByStatus('refusee') }}</div>
+            <div class="ec-hc-label">Refusées</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Filter + Search bar ── -->
+      <div class="ec-toolbar ec-anim-2" *ngIf="!loading && candidatures.length > 0">
+        <div class="ec-search-wrap">
+          <i class="fa-solid fa-magnifying-glass ec-search-icon"></i>
+          <input type="text" class="ec-search" placeholder="Rechercher une offre, entreprise…" [(ngModel)]="searchQuery"
+            (ngModelChange)="applyFilters()" />
+          <button class="ec-search-clear" *ngIf="searchQuery" (click)="searchQuery=''; applyFilters()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="ec-filter-chips">
+          <button class="ec-filter-chip" [class.active]="activeFilter==='all'" (click)="setFilter('all')">
+            Toutes
+            <span class="ec-chip-n">{{ candidatures.length }}</span>
+          </button>
+          <button class="ec-filter-chip ec-filter-orange" [class.active]="activeFilter==='en_attente'"
+            (click)="setFilter('en_attente')">
+            <i class="fa-solid fa-clock"></i>
+            En attente
+            <span class="ec-chip-n">{{ countByStatus('en_attente') }}</span>
+          </button>
+          <button class="ec-filter-chip ec-filter-green" [class.active]="activeFilter==='acceptee'"
+            (click)="setFilter('acceptee')">
+            <i class="fa-solid fa-check"></i>
+            Acceptées
+            <span class="ec-chip-n">{{ countByStatus('acceptee') }}</span>
+          </button>
+          <button class="ec-filter-chip ec-filter-red" [class.active]="activeFilter==='refusee'"
+            (click)="setFilter('refusee')">
+            <i class="fa-solid fa-xmark"></i>
+            Refusées
+            <span class="ec-chip-n">{{ countByStatus('refusee') }}</span>
+          </button>
+        </div>
+
+        <div class="ec-view-toggle">
+          <button [class.active]="viewMode==='cards'" (click)="viewMode='cards'" title="Cartes">
+            <i class="fa-solid fa-grip"></i>
+          </button>
+          <button [class.active]="viewMode==='list'" (click)="viewMode='list'" title="Liste">
+            <i class="fa-solid fa-list"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Loading ── -->
+      <div class="ec-state ec-state-loading ec-anim-2" *ngIf="loading">
+        <div class="ec-state-icon"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+        <div>
+          <strong>Chargement de vos candidatures…</strong>
+          <p>Récupération des données en cours</p>
+        </div>
+      </div>
+
+      <!-- ── Success ── -->
+      <div class="ec-state ec-state-success ec-anim-2" *ngIf="success && !loading">
+        <div class="ec-state-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div>
+          <strong>Action confirmee</strong>
+          <p>{{ success }}</p>
+        </div>
+      </div>
+
+      <!-- ── Error ── -->
+      <div class="ec-state ec-state-error ec-anim-2" *ngIf="error && !loading">
+        <div class="ec-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <strong>Erreur de chargement</strong>
+          <p>{{ error }}</p>
+        </div>
+        <button class="ec-retry-btn" (click)="loadCandidatures()">
+          <i class="fa-solid fa-rotate-right"></i> Réessayer
+        </button>
+      </div>
+
+      <!-- ── Empty ── -->
+      <div class="ec-empty ec-anim-2" *ngIf="!loading && !error && candidatures.length === 0">
+        <div class="ec-empty-visual">
+          <div class="ec-empty-circle">
+            <i class="fa-solid fa-paper-plane"></i>
+          </div>
+          <div class="ec-empty-ring"></div>
+        </div>
+        <h2 class="ec-empty-title">Aucune candidature</h2>
+        <p class="ec-empty-sub">
+          Vous n'avez pas encore postulé à des offres de stage.<br />
+          Explorez les opportunités disponibles et lancez-vous !
+        </p>
+        <a routerLink="/offres" class="ec-empty-cta">
+          <i class="fa-solid fa-compass"></i>
+          Explorer les offres
+          <i class="fa-solid fa-arrow-right ec-arrow"></i>
+        </a>
+      </div>
+
+      <!-- ── No results after filter ── -->
+      <div class="ec-empty ec-anim-2" *ngIf="!loading && !error && candidatures.length > 0 && filtered.length === 0">
+        <div class="ec-empty-visual">
+          <div class="ec-empty-circle">
+            <i class="fa-solid fa-filter"></i>
+          </div>
+        </div>
+        <h2 class="ec-empty-title">Aucun résultat</h2>
+        <p class="ec-empty-sub">Aucune candidature ne correspond à ce filtre.</p>
+        <button class="ec-empty-cta" (click)="setFilter('all'); searchQuery=''">
+          <i class="fa-solid fa-xmark"></i>
+          Réinitialiser les filtres
+        </button>
+      </div>
+
+      <!-- ════════════════
+           CARDS VIEW
+      ════════════════ -->
+      <div class="ec-cards-grid" *ngIf="!loading && !error && filtered.length > 0 && viewMode==='cards'">
+        <div class="ec-cand-card ec-anim-card" *ngFor="let c of filtered; let i = index"
+          [style.animation-delay]="(i * 0.06) + 's'" [class.ec-card-accepted]="c.statut==='acceptee'"
+          [class.ec-card-rejected]="c.statut==='refusee'">
+
+          <!-- Status accent line -->
+          <div class="ec-card-accent" [class]="'accent-'+c.statut"></div>
+
+          <!-- Card header -->
+          <div class="ec-card-header">
+            <div class="ec-card-logo" [style.background]="getCompanyColor(c)">
+              {{ getCompanyInitial(c) }}
+            </div>
+            <div class="ec-card-meta">
+              <div class="ec-card-offer-title">{{ c.offre?.titre ?? 'Offre de stage' }}</div>
+              <div class="ec-card-company">
+                <i class="fa-solid fa-building"></i>
+                {{ c.offre?.entreprise?.name ?? 'Entreprise' }}
+              </div>
+            </div>
+            <div class="ec-card-status-wrap">
+              <span class="ec-status-badge" [class]="'badge-'+c.statut">
+                <i [class]="getStatusIcon(c.statut)"></i>
+                {{ getStatusLabel(c.statut) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Card body -->
+          <div class="ec-card-body">
+            <div class="ec-card-info-row">
+              <span class="ec-card-info-item">
+                <i class="fa-solid fa-location-dot"></i>
+                {{ c.offre?.lieu || 'Non précisé' }}
+              </span>
+              <span class="ec-card-info-item" *ngIf="c.offre?.type_stage">
+                <i class="fa-solid fa-tag"></i>
+                {{ c.offre?.type_stage }}
+              </span>
+              <span class="ec-card-info-item">
+                <i class="fa-regular fa-calendar"></i>
+                {{ c.created_at | date:'dd MMM yyyy' }}
+              </span>
+            </div>
+
+            <!-- Refusal Feedback -->
+            <div class="ec-refusal-feedback" *ngIf="c.statut === 'refusee' && c.refusal_reason">
+              <div class="ec-rf-head">
+                <i class="fa-solid fa-clipboard-question"></i>
+                <span>Feedback de l'entreprise</span>
+              </div>
+              <button type="button" class="ec-rf-trigger" (click)="openFeedbackModal(c)">
+                <span>Voir le motif du refus</span>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </button>
+            </div>
+
+            <!-- Progress timeline -->
+            <div class="ec-timeline">
+              <div class="ec-tl-step done">
+                <div class="ec-tl-dot"><i class="fa-solid fa-check"></i></div>
+                <div class="ec-tl-label">Envoyée</div>
+              </div>
+              <div class="ec-tl-line" [class.done]="c.statut!=='en_attente'"></div>
+              <div class="ec-tl-step" [class.done]="c.statut!=='en_attente'" [class.active]="c.statut==='en_attente'">
+                <div class="ec-tl-dot">
+                  <i [class]="c.statut==='en_attente' ? 'fa-solid fa-clock' : 'fa-solid fa-check'"></i>
+                </div>
+                <div class="ec-tl-label">En cours</div>
+              </div>
+              <div class="ec-tl-line" [class.done]="c.statut==='acceptee' || c.statut==='refusee'"></div>
+              <div class="ec-tl-step" [class.done]="c.statut==='acceptee'" [class.rejected]="c.statut==='refusee'"
+                [class.active]="c.statut==='acceptee' || c.statut==='refusee'">
+                <div class="ec-tl-dot">
+                  <i [class]="c.statut==='refusee' ? 'fa-solid fa-xmark' : 'fa-solid fa-check'"></i>
+                </div>
+                <div class="ec-tl-label">Décision</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card footer -->
+          <div class="ec-card-footer">
+            <span class="ec-card-days">
+              <i class="fa-regular fa-clock"></i>
+              {{ getDaysAgo(c.created_at) }}
+            </span>
+            <div class="ec-card-actions">
+              <button class="ec-action-btn ec-action-feedback" title="Voir le motif du refus"
+                *ngIf="c.statut === 'refusee' && c.refusal_reason"
+                (click)="openFeedbackModal(c)">
+                <i class="fa-solid fa-message"></i>
+              </button>
+              <button class="ec-action-btn ec-action-view" title="Voir l'offre" [routerLink]="['/offres', c.offre?.id]"
+                *ngIf="c.offre?.id">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button class="ec-action-btn ec-action-view" title="Ouvrir la conversation" *ngIf="c.conversation?.id"
+                (click)="openConversation(c)">
+                <i class="fa-solid fa-comments"></i>
+              </button>
+              <button class="ec-action-btn ec-action-del" title="Supprimer" *ngIf="canDelete(c)"
+                (click)="openDeleteModal(c)">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ════════════════
+           LIST VIEW
+      ════════════════ -->
+      <div class="ec-list-view ec-anim-2" *ngIf="!loading && !error && filtered.length > 0 && viewMode==='list'">
+        <div class="ec-list-header">
+          <span class="ec-lh-col ec-lh-offer">Offre</span>
+          <span class="ec-lh-col ec-lh-company">Entreprise</span>
+          <span class="ec-lh-col ec-lh-location">Lieu</span>
+          <span class="ec-lh-col ec-lh-status">Statut</span>
+          <span class="ec-lh-col ec-lh-date">Date</span>
+          <span class="ec-lh-col ec-lh-actions">Actions</span>
+        </div>
+
+        <div class="ec-list-row ec-anim-card" *ngFor="let c of filtered; let i = index"
+          [style.animation-delay]="(i * 0.05) + 's'" [class]="'row-'+c.statut">
+
+          <div class="ec-lh-col ec-lh-offer">
+            <div class="ec-list-logo" [style.background]="getCompanyColor(c)">
+              {{ getCompanyInitial(c) }}
+            </div>
+            <div class="ec-list-title">{{ c.offre?.titre ?? 'Offre de stage' }}</div>
+          </div>
+
+          <div class="ec-lh-col ec-lh-company">
+            {{ c.offre?.entreprise?.name ?? '—' }}
+          </div>
+
+          <div class="ec-lh-col ec-lh-location">
+            <i class="fa-solid fa-location-dot"></i>
+            {{ c.offre?.lieu || '—' }}
+          </div>
+
+          <div class="ec-lh-col ec-lh-status">
+            <span class="ec-status-badge" [class]="'badge-'+c.statut">
+              <i [class]="getStatusIcon(c.statut)"></i>
+              {{ getStatusLabel(c.statut) }}
+            </span>
+          </div>
+
+          <div class="ec-lh-col ec-lh-date">
+            {{ c.created_at | date:'dd/MM/yyyy' }}
+          </div>
+
+          <div class="ec-lh-col ec-lh-actions">
+            <button class="ec-action-btn ec-action-feedback" title="Voir le motif du refus"
+              *ngIf="c.statut === 'refusee' && c.refusal_reason"
+              (click)="openFeedbackModal(c)">
+              <i class="fa-solid fa-message"></i>
+            </button>
+            <button class="ec-action-btn ec-action-view" title="Voir l'offre" [routerLink]="['/offres', c.offre?.id]"
+              *ngIf="c.offre?.id">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <button class="ec-action-btn ec-action-view" title="Ouvrir la conversation" *ngIf="c.conversation?.id"
+              (click)="openConversation(c)">
+              <i class="fa-solid fa-comments"></i>
+            </button>
+            <button class="ec-action-btn ec-action-del" title="Supprimer" *ngIf="canDelete(c)"
+              (click)="openDeleteModal(c)">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /ec-content -->
+  </main>
+</div>
+
+<!-- ════════════════════════════
+     DELETE MODAL
+════════════════════════════ -->
+<div class="ec-feedback-overlay"
+     [class.open]="feedbackModal.open"
+     *ngIf="feedbackModal.candidature"
+     (click)="closeFeedbackModal()">
+  <div class="ec-feedback-modal"
+       [class.open]="feedbackModal.open"
+       (click)="$event.stopPropagation()">
+    <div class="ec-feedback-icon">
+      <i class="fa-solid fa-clipboard-question"></i>
+    </div>
+
+    <h3 class="ec-feedback-title">Feedback de l'entreprise</h3>
+    <p class="ec-feedback-subtitle">
+      <strong>{{ feedbackModal.candidature.offre?.titre ?? 'Offre de stage' }}</strong>
+      chez
+      <strong>{{ feedbackModal.candidature.offre?.entreprise?.name ?? 'Entreprise' }}</strong>
+    </p>
+
+    <div class="ec-feedback-body">
+      {{ feedbackModal.candidature.refusal_reason }}
+    </div>
+
+    <div class="ec-feedback-tip">
+      <i class="fa-solid fa-lightbulb"></i>
+      <span>Utilisez ce retour pour ajuster votre profil et améliorer vos prochaines candidatures.</span>
+    </div>
+
+    <div class="ec-feedback-actions">
+      <button class="ec-feedback-close" type="button" (click)="closeFeedbackModal()">
+        <i class="fa-solid fa-xmark"></i>
+        Fermer
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="ec-modal-overlay" [class.open]="deleteModal.open" (click)="closeDeleteModal()"> 
+  <div class="ec-modal" (click)="$event.stopPropagation()" [class.open]="deleteModal.open">
+
+    <div class="ec-modal-icon">
+      <i class="fa-solid fa-trash"></i>
+    </div>
+
+    <h3 class="ec-modal-title">Supprimer la candidature ?</h3>
+    <p class="ec-modal-desc">
+      Vous êtes sur le point de supprimer votre candidature pour
+      <strong>{{ deleteModal.candidature?.offre?.titre ?? 'cette offre' }}</strong>
+      chez <strong>{{ deleteModal.candidature?.offre?.entreprise?.name ?? 'cette entreprise' }}</strong>.
+      <br />Cette action est <span class="ec-modal-warn">irréversible</span>.
+    </p>
+
+    <div class="ec-modal-actions">
+      <button class="ec-modal-cancel" (click)="closeDeleteModal()">
+        <i class="fa-solid fa-xmark"></i>
+        Annuler
+      </button>
+      <button class="ec-modal-confirm" (click)="confirmDelete()" [disabled]="deleteModal.loading">
+        <span *ngIf="!deleteModal.loading">
+          <i class="fa-solid fa-trash"></i>
+          Supprimer
+        </span>
+        <span *ngIf="deleteModal.loading">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          Suppression…
+        </span>
+      </button>
+    </div>
+
+  </div>
+</div>
+

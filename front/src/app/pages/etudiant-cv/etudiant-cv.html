@@ -1,0 +1,792 @@
+<div class="ep-root" [class.sidebar-collapsed]="sidebarCollapsed">
+  <aside class="ec-sidebar" [class.is-mobile-open]="mobileSidebarOpen">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <div class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </div>
+
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()" title="Reduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user" [attr.title]="form.name || 'Profil'">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="profilePhotoUrl; else cvSidebarInitials" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #cvSidebarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ form.name || 'Etudiant' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+        <a routerLink="/etudiant/dashboard" class="ec-nav-item" title="Dashboard">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/etudiant/profil" class="ec-nav-item" title="Mon profil">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item active" title="Mon CV">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item" title="Offres de stage">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item" title="Mes candidatures">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item" title="Messagerie">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item" title="Skill Gap">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item" title="Badges">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button type="button" class="ec-nav-item ec-nav-logout" (click)="logout()" title="Deconnexion">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <main class="ep-main">
+    <app-student-topbar
+      currentLabel="Mon CV"
+      [profileName]="form.name || 'Etudiant'"
+      [profilePhotoUrl]="profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+      <a studentTopbarActions routerLink="/etudiant/profil" class="ep-back-btn">
+        <i class="fa-solid fa-arrow-left"></i>
+        Retour profil
+      </a>
+    </app-student-topbar>
+
+    <div class="ep-hero ep-anim-1">
+      <div class="ep-hero-grid"></div>
+      <div class="ep-hero-orb ep-orb-1"></div>
+      <div class="ep-hero-orb ep-orb-2"></div>
+      <div class="ep-hero-orb ep-orb-3"></div>
+      <div class="ep-hero-noise"></div>
+
+      <div class="ep-hero-left">
+        <div class="ep-hero-tag">
+          <span class="ep-hero-pulse"></span>
+          Espace CV
+        </div>
+        <h1 class="ep-hero-title">
+          Mon <em>CV</em><br />
+          <span class="ep-hero-title-sub">presence professionnelle</span>
+        </h1>
+        <p class="ep-hero-desc">Centralisez vos liens, votre CV PDF et vos competences techniques dans un seul espace.</p>
+
+
+
+        <div class="ep-hero-stats">
+          <div class="ep-hero-stat">
+            <span class="ep-hs-num">{{ profileCompletion }}<sup>%</sup></span>
+            <span class="ep-hs-label">Completude</span>
+          </div>
+          <div class="ep-hero-stat-sep"></div>
+          <div class="ep-hero-stat">
+            <span class="ep-hs-num">{{ ats.score }}<sup>%</sup></span>
+            <span class="ep-hs-label">Score ATS</span>
+          </div>
+          <div class="ep-hero-stat-sep"></div>
+          <div class="ep-hero-stat">
+            <span class="ep-hs-num">{{ skills.length }}</span>
+            <span class="ep-hs-label">Skills</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep-hero-right">
+        <div class="ep-hf ep-hf-1">
+          <i class="fa-solid fa-file-pdf"></i>
+          CV optimise
+        </div>
+        <div class="ep-hf ep-hf-2">
+          <i class="fa-solid fa-chart-line"></i>
+          ATS {{ ats.score }}%
+        </div>
+
+        <div class="ep-hero-3d-card">
+          <div class="ep-h3-glow"></div>
+          <div class="ep-h3-avatar">
+            <img *ngIf="profilePhotoUrl; else heroCvInit" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #heroCvInit>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-h3-info">
+            <span class="ep-h3-name">{{ form.name || 'Votre nom' }}</span>
+            <span class="ep-h3-role">CV et visibilite pro</span>
+          </div>
+        </div>
+
+        <div class="ep-hero-ring-wrap">
+          <svg class="ep-hero-ring-svg" viewBox="0 0 80 80">
+            <circle class="ep-ring-bg" cx="40" cy="40" r="32"></circle>
+            <circle class="ep-ring-fill" cx="40" cy="40" r="32" [style.stroke-dashoffset]="getRingOffset()"></circle>
+          </svg>
+          <div class="ep-ring-label">
+            <span class="ep-ring-num">{{ ats.score }}</span>
+            <span class="ep-ring-unit">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ep-state ep-state-loading ep-anim-1" *ngIf="loading">
+      <div class="ep-state-icon"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+      <span>Chargement de votre espace CV...</span>
+    </div>
+    <div class="ep-state ep-state-error ep-anim-1" *ngIf="error && !loading">
+      <div class="ep-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <span>{{ error }}</span>
+    </div>
+    <div class="ep-state ep-state-success ep-anim-1" *ngIf="success && !loading">
+      <div class="ep-state-icon"><i class="fa-solid fa-circle-check"></i></div>
+      <span>{{ success }}</span>
+    </div>
+
+    <div class="ep-toast-success" *ngIf="saveDone">
+      <div class="ep-toast-icon"><i class="fa-solid fa-circle-check"></i></div>
+      <div>
+        <strong>Mon CV a ete enregistre</strong>
+        <span>Vos liens, votre CV et vos competences sont maintenant a jour.</span>
+      </div>
+    </div>
+
+    <form class="ep-grid ep-cv-grid" *ngIf="!loading" (ngSubmit)="saveProfile()" novalidate>
+      <div class="ep-col-left">
+        <!-- Liens -->
+        <div class="ep-card ep-anim-2">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker"><i class="fa-solid fa-link"></i> Liens</span>
+              <h2 class="ep-card-title">Presence professionnelle</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-links">
+              <i class="fa-solid fa-globe"></i>
+            </div>
+          </div>
+
+          <div class="ep-field">
+            <label class="ep-label"><i class="fa-brands fa-linkedin" style="color:#0a66c2"></i> LinkedIn</label>
+            <div class="ep-input-wrap ep-pfx-wrap">
+              <span class="ep-pfx"><i class="fa-brands fa-linkedin"></i> linkedin.com/in/</span>
+              <input type="text" name="linkedin_url" [(ngModel)]="form.linkedin_url" class="ep-input" placeholder="votre-profil" />
+            </div>
+          </div>
+
+          <div class="ep-field">
+            <label class="ep-label"><i class="fa-brands fa-github"></i> GitHub</label>
+            <div class="ep-input-wrap ep-pfx-wrap">
+              <span class="ep-pfx"><i class="fa-brands fa-github"></i> github.com/</span>
+              <input type="text" name="github_url" [(ngModel)]="form.github_url" class="ep-input" placeholder="votre-compte" />
+            </div>
+          </div>
+
+          <div class="ep-field">
+            <label class="ep-label"><i class="fa-solid fa-globe"></i> Portfolio / Site web</label>
+            <div class="ep-input-wrap">
+              <i class="fa-solid fa-globe ep-fi"></i>
+              <input type="text" name="portfolio_url" [(ngModel)]="form.portfolio_url" class="ep-input ep-ii" placeholder="https://monportfolio.tn" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Experiences -->
+        <div class="ep-card ep-anim-2">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker ep-kicker-exp"><i class="fa-solid fa-briefcase"></i> Experience</span>
+              <h2 class="ep-card-title">Mon parcours professionnel</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-exp">
+              <i class="fa-solid fa-business-time"></i>
+            </div>
+          </div>
+
+          <div class="ep-list-items">
+            <div *ngFor="let exp of experiences" class="ep-list-item">
+              <div class="ep-li-icon"><i class="fa-solid fa-building"></i></div>
+              <div class="ep-li-content">
+                <strong>{{ exp.titre }}</strong>
+                <span>{{ exp.entreprise }} • {{ exp.lieu }}</span>
+                <small>{{ exp.date_debut | date:'MMM yyyy' }} - {{ exp.actuel ? 'Aujourd\'hui' : (exp.date_fin | date:'MMM yyyy') }}</small>
+              </div>
+              <button type="button" class="ep-li-del" (click)="deleteExperience(exp.id!)" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <div *ngIf="experiences.length === 0" class="ep-list-empty">
+              <i class="fa-solid fa-circle-plus"></i> Ajoutez votre premiere experience
+            </div>
+          </div>
+
+          <button type="button" class="ep-add-section-btn" (click)="showAddExp = !showAddExp">
+            <i class="fa-solid" [ngClass]="showAddExp ? 'fa-minus' : 'fa-plus'"></i>
+            {{ showAddExp ? 'Annuler' : 'Ajouter une experience' }}
+          </button>
+
+          <div *ngIf="showAddExp" class="ep-inline-form">
+            <div class="ep-row-2">
+              <div class="ep-field">
+                <label class="ep-label">Titre du poste</label>
+                <input type="text" [(ngModel)]="newExp.titre" name="exp_titre" placeholder="ex: Developpeur Fullstack" class="ep-input">
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Entreprise</label>
+                <input type="text" [(ngModel)]="newExp.entreprise" name="exp_ent" placeholder="ex: Google, Start-up..." class="ep-input">
+              </div>
+            </div>
+            <div class="ep-row-2">
+              <div class="ep-field">
+                <label class="ep-label">Date de debut</label>
+                <input type="date" [(ngModel)]="newExp.date_debut" name="exp_db" class="ep-input">
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Date de fin</label>
+                <input type="date" [(ngModel)]="newExp.date_fin" name="exp_df" class="ep-input" [disabled]="newExp.actuel">
+              </div>
+            </div>
+            <label class="ep-check-label">
+              <input type="checkbox" [(ngModel)]="newExp.actuel" name="exp_act"> Poste actuel
+            </label>
+            <div class="ep-form-actions mt-3">
+              <button type="button" class="ep-btn-sub" (click)="addExperience()" [disabled]="!newExp.titre || !newExp.entreprise || !newExp.date_debut">
+                <i class="fa-solid fa-plus"></i> Ajouter l'experience
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formations -->
+        <div class="ep-card ep-anim-3">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker ep-kicker-edu"><i class="fa-solid fa-graduation-cap"></i> Education</span>
+              <h2 class="ep-card-title">Mes formations et diplomes</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-edu">
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+          </div>
+
+          <div class="ep-list-items">
+            <div *ngFor="let edu of formations" class="ep-list-item">
+              <div class="ep-li-icon"><i class="fa-solid fa-university"></i></div>
+              <div class="ep-li-content">
+                <strong>{{ edu.diplome }}</strong>
+                <span>{{ edu.etablissement }}</span>
+                <small>{{ edu.date_debut | date:'MMM yyyy' }} - {{ edu.actuel ? 'Aujourd\'hui' : (edu.date_fin | date:'MMM yyyy') }}</small>
+              </div>
+              <button type="button" class="ep-li-del" (click)="deleteFormation(edu.id!)" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <div *ngIf="formations.length === 0" class="ep-list-empty">
+              <i class="fa-solid fa-circle-plus"></i> Ajoutez votre formation
+            </div>
+          </div>
+
+          <button type="button" class="ep-add-section-btn" (click)="showAddEdu = !showAddEdu">
+            <i class="fa-solid" [ngClass]="showAddEdu ? 'fa-minus' : 'fa-plus'"></i>
+            {{ showAddEdu ? 'Annuler' : 'Ajouter une formation' }}
+          </button>
+
+          <div *ngIf="showAddEdu" class="ep-inline-form">
+            <div class="ep-row-2">
+              <div class="ep-field">
+                <label class="ep-label">Diplome / Formation</label>
+                <input type="text" [(ngModel)]="newEdu.diplome" name="edu_dip" placeholder="ex: Licence en Informatique" class="ep-input">
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Etablissement</label>
+                <input type="text" [(ngModel)]="newEdu.etablissement" name="edu_et" placeholder="ex: Esprit, ISG..." class="ep-input">
+              </div>
+            </div>
+            <div class="ep-row-2">
+              <div class="ep-field">
+                <label class="ep-label">Date de debut</label>
+                <input type="date" [(ngModel)]="newEdu.date_debut" name="edu_db" class="ep-input">
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Date de fin</label>
+                <input type="date" [(ngModel)]="newEdu.date_fin" name="edu_df" class="ep-input" [disabled]="newEdu.actuel">
+              </div>
+            </div>
+            <label class="ep-check-label">
+              <input type="checkbox" [(ngModel)]="newEdu.actuel" name="edu_act"> En cours
+            </label>
+            <div class="ep-form-actions mt-3">
+              <button type="button" class="ep-btn-sub" (click)="addFormation()" [disabled]="!newEdu.diplome || !newEdu.etablissement || !newEdu.date_debut">
+                <i class="fa-solid fa-plus"></i> Enregistrer la formation
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Langues -->
+        <div class="ep-card ep-anim-4">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker ep-kicker-lang"><i class="fa-solid fa-language"></i> Langues</span>
+              <h2 class="ep-card-title">Maitrise linguistique</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-lang">
+              <i class="fa-solid fa-earth-africa"></i>
+            </div>
+          </div>
+
+          <div class="ep-list-items ep-list-grid">
+            <div *ngFor="let lang of langues" class="ep-list-item">
+              <div class="ep-li-icon"><i class="fa-solid fa-comments"></i></div>
+              <div class="ep-li-content">
+                <strong>{{ lang.langue }}</strong>
+                <span>{{ lang.niveau }}</span>
+              </div>
+              <button type="button" class="ep-li-del" (click)="deleteLangue(lang.id!)" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <div *ngIf="langues.length === 0" class="ep-list-empty">Aucune langue ajoutee.</div>
+          </div>
+
+          <button type="button" class="ep-add-section-btn" (click)="showAddLang = !showAddLang">
+            <i class="fa-solid" [ngClass]="showAddLang ? 'fa-minus' : 'fa-plus'"></i>
+            {{ showAddLang ? 'Annuler' : 'Ajouter une langue' }}
+          </button>
+
+          <div *ngIf="showAddLang" class="ep-inline-form">
+            <div class="ep-row-2">
+              <div class="ep-field">
+                <label class="ep-label">Langue</label>
+                <select [(ngModel)]="newLang.langue" name="lang_name" class="ep-input">
+                  <option value="">Choisir une langue</option>
+                  <option *ngFor="let l of commonLanguages" [value]="l">{{ l }}</option>
+                  <option value="Autre">Autre</option>
+                </select>
+              </div>
+              <div class="ep-field" *ngIf="newLang.langue === 'Autre'">
+                <label class="ep-label">Specifier la langue</label>
+                <input type="text" [(ngModel)]="otherLang" name="other_lang" placeholder="ex: Coreen" class="ep-input">
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Niveau</label>
+                <select [(ngModel)]="newLang.niveau" name="lang_lv" class="ep-input">
+                  <option value="">Choisir un niveau</option>
+                  <option value="A1 - Debutant">A1 - Debutant</option>
+                  <option value="A2 - Intermediaire initial">A2 - Intermediaire initial</option>
+                  <option value="B1 - Intermediaire">B1 - Intermediaire</option>
+                  <option value="B2 - Avance">B2 - Avance</option>
+                  <option value="C1 - Expert">C1 - Expert</option>
+                  <option value="C2 - Maitrise">C2 - Maitrise</option>
+                  <option value="Maternel">Maternel</option>
+                </select>
+              </div>
+            </div>
+            <div class="ep-form-actions mt-3">
+              <button type="button" class="ep-btn-sub" (click)="addLangue()" [disabled]="!newLang.langue || (newLang.langue === 'Autre' && !otherLang) || !newLang.niveau">
+                <i class="fa-solid fa-plus"></i> Ajouter cette langue
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Competences -->
+        <div class="ep-card ep-anim-4">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker ep-kicker-skills"><i class="fa-solid fa-code"></i> Competences</span>
+              <h2 class="ep-card-title">Mes competences techniques</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-skills">
+              <i class="fa-solid fa-microchip"></i>
+            </div>
+          </div>
+
+          <div class="ep-skills-wrap">
+            <div class="ep-skill-tags">
+              <span class="ep-skill-tag" *ngFor="let s of skills">
+                <span class="ep-skill-tag-text">{{ s.nom }}</span>
+                <span class="ep-skill-tag-level">{{ s.niveau }}%</span>
+                <button type="button" class="ep-skill-rm" (click)="removeSkill(s)" [disabled]="skillSaving">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </span>
+              <span class="ep-skill-empty" *ngIf="skills.length === 0">
+                <i class="fa-solid fa-plus-circle"></i> Ajoutez vos competences
+              </span>
+            </div>
+            <div class="ep-skill-add">
+              <div class="ep-input-wrap ep-skill-input-wrap">
+                <i class="fa-solid fa-hashtag ep-fi"></i>
+                <input
+                  type="text"
+                  class="ep-input ep-ii ep-skill-input"
+                  [(ngModel)]="newSkill"
+                  name="newSkill"
+                  placeholder="ex : Laravel, Angular, Docker..."
+                  (keydown.enter)="$event.preventDefault(); addSkill()"
+                />
+              </div>
+              <div class="ep-skill-mastery-card">
+                <div class="ep-skill-mastery-top">
+                  <span>Maitrise</span>
+                  <strong>{{ newSkillLevel }}%</strong>
+                </div>
+                <input
+                  type="range"
+                  class="ep-skill-mastery-range"
+                  [(ngModel)]="newSkillLevel"
+                  name="newSkillLevel"
+                  min="0"
+                  max="100"
+                  step="5"
+                />
+              </div>
+              <button type="button" class="ep-skill-add-btn" (click)="addSkill()" [disabled]="!newSkill.trim() || skillSaving">
+                <i class="fa-solid" [ngClass]="skillSaving ? 'fa-circle-notch fa-spin' : 'fa-plus'"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="ep-skill-suggestions">
+            <span class="ep-sug-label">Suggeres :</span>
+            <button type="button" class="ep-sug-pill" *ngFor="let s of filteredSuggestions" (click)="addSuggestedSkill(s)">
+              + {{ s }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Projets -->
+        <div class="ep-card ep-anim-1">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker ep-kicker-proj"><i class="fa-solid fa-laptop-code"></i> Projets</span>
+              <h2 class="ep-card-title">Mes realisations et projets</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-proj">
+              <i class="fa-solid fa-diagram-project"></i>
+            </div>
+          </div>
+
+          <div class="ep-list-items">
+            <div *ngFor="let proj of projects" class="ep-list-item">
+              <div class="ep-li-icon"><i class="fa-solid fa-code-branch"></i></div>
+              <div class="ep-li-content">
+                <strong>{{ proj.titre }}</strong>
+                <span>{{ proj.description }}</span>
+              </div>
+              <button type="button" class="ep-li-del" (click)="deleteProject(proj.id!)" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <div *ngIf="projects.length === 0" class="ep-list-empty">Aucun projet pour le moment.</div>
+          </div>
+
+          <button type="button" class="ep-add-section-btn" (click)="showAddProj = !showAddProj">
+            <i class="fa-solid" [ngClass]="showAddProj ? 'fa-minus' : 'fa-plus'"></i>
+            {{ showAddProj ? 'Annuler' : 'Ajouter un projet' }}
+          </button>
+
+          <div *ngIf="showAddProj" class="ep-inline-form">
+            <div class="ep-field">
+              <label class="ep-label">Nom du projet</label>
+              <input type="text" [(ngModel)]="newProj.titre" name="proj_titre" placeholder="ex: Plateforme E-learning" class="ep-input">
+            </div>
+            <div class="ep-field mt-2">
+              <label class="ep-label">Description</label>
+              <textarea [(ngModel)]="newProj.description" name="proj_desc" placeholder="Decrivez brievement votre projet..." class="ep-textarea"></textarea>
+            </div>
+            <div class="ep-form-actions mt-3">
+              <button type="button" class="ep-btn-sub" (click)="addProject()" [disabled]="!newProj.titre">
+                <i class="fa-solid fa-plus"></i> Sauvegarder le projet
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="ep-card ep-anim-2">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker ep-kicker-cert"><i class="fa-solid fa-award"></i> Certifs</span>
+              <h2 class="ep-card-title">Certifications et prix</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-cert">
+              <i class="fa-solid fa-medal"></i>
+            </div>
+          </div>
+
+          <div class="ep-list-items">
+            <div *ngFor="let cert of certifications" class="ep-list-item">
+              <div class="ep-li-icon"><i class="fa-solid fa-certificate"></i></div>
+              <div class="ep-li-content">
+                <strong>{{ cert.nom }}</strong>
+                <span>{{ cert.organisation }}</span>
+              </div>
+              <button type="button" class="ep-li-del" (click)="deleteCertification(cert.id!)" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            <div *ngIf="certifications.length === 0" class="ep-list-empty">Ajoutez vos certifications.</div>
+          </div>
+
+          <button type="button" class="ep-add-section-btn" (click)="showAddCert = !showAddCert">
+            <i class="fa-solid" [ngClass]="showAddCert ? 'fa-minus' : 'fa-plus'"></i>
+            {{ showAddCert ? 'Annuler' : 'Ajouter une certification' }}
+          </button>
+
+          <div *ngIf="showAddCert" class="ep-inline-form">
+            <div class="ep-row-2">
+              <div class="ep-field">
+                <label class="ep-label">Certification</label>
+                <input type="text" [(ngModel)]="newCert.nom" name="cert_nom" placeholder="ex: AWS Certified" class="ep-input">
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Organisation</label>
+                <input type="text" [(ngModel)]="newCert.organisation" name="cert_org" placeholder="ex: Amazon, Coursera..." class="ep-input">
+              </div>
+            </div>
+            <div class="ep-field mt-2">
+              <label class="ep-label">Date d'obtention</label>
+              <input type="date" [(ngModel)]="newCert.date_obtention" name="cert_do" class="ep-input">
+            </div>
+            <div class="ep-form-actions mt-3">
+              <button type="button" class="ep-btn-sub" (click)="addCertification()" [disabled]="!newCert.nom || !newCert.organisation || !newCert.date_obtention">
+                <i class="fa-solid fa-plus"></i> Ajouter la certification
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mon CV -->
+        <div class="ep-card ep-anim-3">
+          <div class="ep-card-head">
+            <div>
+              <span class="ep-kicker ep-kicker-cv"><i class="fa-solid fa-file-lines"></i> Curriculum Vitae</span>
+              <h2 class="ep-card-title">Mon CV</h2>
+            </div>
+            <div class="ep-card-icon-badge ep-badge-cv">
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+          </div>
+
+          <div class="ep-cv-mini-note" style="margin-bottom: 1.5rem; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.2); border-left: 3px solid #3b82f6; padding: 12px 16px; border-radius: 8px; color: var(--text-2);">
+            <i class="fa-solid fa-lightbulb" style="color: #3b82f6; margin-right: 8px;"></i>
+            <span><strong>Astuce Canva :</strong> Pour avoir un bon score ATS, téléchargez votre CV au format <strong>"PDF Standard"</strong>. N'utilisez pas de format Image (PNG/JPG) ou PDF pour impression (qui aplatit le texte).</span>
+          </div>
+
+          <div class="ep-cv-zone" [class.ep-cv-has]="form.cv_path">
+            <ng-container *ngIf="!form.cv_path; else hasCvBlock">
+              <div class="ep-cv-empty">
+                <div class="ep-cv-empty-icon">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <p class="ep-cv-empty-title">Importez votre CV</p>
+                <p class="ep-cv-empty-sub">PDF - max 5 Mo</p>
+                <label class="ep-cv-upload-btn" [class.ep-cv-uploading]="cvSaving">
+                  <i class="fa-solid" [ngClass]="cvSaving ? 'fa-circle-notch fa-spin' : 'fa-plus'"></i>
+                  {{ cvSaving ? 'Import...' : 'Choisir un fichier' }}
+                  <input type="file" accept=".pdf" (change)="onCvSelected($event)" [disabled]="cvSaving" hidden />
+                </label>
+              </div>
+            </ng-container>
+
+            <ng-template #hasCvBlock>
+              <div class="ep-cv-preview">
+                <div class="ep-cv-file-icon">
+                  <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <div class="ep-cv-file-info">
+                  <span class="ep-cv-file-name">{{ getCvName() }}</span>
+                  <span class="ep-cv-file-size">CV uploade - Analyse ATS prete</span>
+                </div>
+                <div class="ep-cv-actions">
+                  <a [href]="cvUrl || '#'" target="_blank" rel="noopener" class="ep-cv-action-btn ep-cv-view" [class.ep-cv-disabled]="!cvUrl" title="Voir le CV">
+                    <i class="fa-solid fa-eye"></i>
+                  </a>
+                  <label class="ep-cv-action-btn ep-cv-replace" [class.ep-cv-uploading]="cvSaving" title="Remplacer">
+                    <i class="fa-solid" [ngClass]="cvSaving ? 'fa-circle-notch fa-spin' : 'fa-arrow-rotate-right'"></i>
+                    <input type="file" accept=".pdf" (change)="onCvSelected($event)" [disabled]="cvSaving" hidden />
+                  </label>
+                  <button type="button" class="ep-cv-action-btn ep-cv-del" title="Supprimer" (click)="deleteCV()" [disabled]="cvSaving">
+                    <i class="fa-solid" [ngClass]="cvSaving ? 'fa-circle-notch fa-spin' : 'fa-trash'"></i>
+                  </button>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+
+          <div class="ep-ats-card">
+            <div class="ep-ats-header">
+              <div>
+                <span class="ep-kicker ep-kicker-ats"><i class="fa-solid fa-chart-line"></i> Analyse ATS</span>
+                <h3 class="ep-ats-title">Score de lecture du CV</h3>
+              </div>
+            </div>
+            <div class="ep-ats-loading" *ngIf="atsLoading">
+              <i class="fa-solid fa-circle-notch fa-spin"></i> Analyse ATS en cours...
+            </div>
+            <ng-container *ngIf="!atsLoading">
+              <div class="ep-ats-body">
+                <div class="ep-ats-score-panel" [ngClass]="getAtsScoreClass()">
+                  <div class="ep-ats-score-value">{{ ats.score }}%</div>
+                  <div><strong>{{ ats.grade }}</strong><p>{{ ats.summary }}</p></div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+
+        <!-- GENERATEUR IA BANNER -->
+        <div class="ep-card ep-anim-3" style="background: linear-gradient(135deg, var(--dark), #1e293b); color: white; border: none; padding: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 1rem;">
+          <div>
+            <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--amber);"></i> Generateur de CV IA
+            </h2>
+            <p style="color: #94a3b8; font-size: 0.95rem; margin: 0; line-height: 1.5;">Gagnez du temps ! L'intelligence artificielle analyse votre profil complet, structure vos experiences, et vous genere un CV PDF professionnel instantanement.</p>
+          </div>
+          <button type="button" style="background: linear-gradient(135deg, var(--rose), var(--plum)); color: white; border: none; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; font-size: 1rem; box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.4); transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; white-space: nowrap; flex-shrink: 0;" (click)="showCvGenerator = true" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 15px 30px -5px rgba(217, 119, 6, 0.5)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px -5px rgba(217, 119, 6, 0.4)'">
+            <i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 0.5rem;"></i> Generer mon CV
+          </button>
+        </div>
+      </div>
+
+      <div class="ep-preview ep-anim-2">
+        <div class="ep-preview-bg"></div>
+
+        <div class="ep-preview-avatar-wrap">
+          <div class="ep-preview-ring"></div>
+          <div class="ep-preview-avatar">
+            <img *ngIf="profilePhotoUrl; else cvPreviewInitials" [src]="profilePhotoUrl" alt="avatar" />
+            <ng-template #cvPreviewInitials>{{ getInitials() }}</ng-template>
+          </div>
+        </div>
+
+        <h3 class="ep-preview-name">{{ form.name || 'Votre nom' }}</h3>
+        <p class="ep-preview-univ">{{ form.university || '-' }} - {{ form.level || '-' }}</p>
+        <p class="ep-preview-email">{{ form.email || 'votre.email@example.com' }}</p>
+
+      
+
+        <div class="ep-preview-skills" *ngIf="skills.length > 0">
+          <span class="ep-pvs-label">Competences</span>
+          <div class="ep-pvs-tags">
+            <span class="ep-pvs-tag" *ngFor="let s of skills.slice(0, 6)">{{ s.nom }} · {{ s.niveau }}%</span>
+            <span class="ep-pvs-more" *ngIf="skills.length > 6">+{{ skills.length - 6 }}</span>
+          </div>
+        </div>
+
+        <div class="ep-preview-links">
+          <a *ngIf="form.linkedin_url" [href]="form.linkedin_url" target="_blank" rel="noopener" class="ep-link-btn ep-link-li">
+            <i class="fa-brands fa-linkedin"></i>
+            LinkedIn
+            <i class="fa-solid fa-arrow-up-right-from-square ep-link-ext"></i>
+          </a>
+          <a *ngIf="form.github_url" [href]="form.github_url" target="_blank" rel="noopener" class="ep-link-btn ep-link-gh">
+            <i class="fa-brands fa-github"></i>
+            GitHub
+            <i class="fa-solid fa-arrow-up-right-from-square ep-link-ext"></i>
+          </a>
+          <a *ngIf="form.portfolio_url" [href]="form.portfolio_url" target="_blank" rel="noopener" class="ep-link-btn ep-link-web">
+            <i class="fa-solid fa-globe"></i>
+            Portfolio
+            <i class="fa-solid fa-arrow-up-right-from-square ep-link-ext"></i>
+          </a>
+          <div class="ep-no-links" *ngIf="!form.linkedin_url && !form.github_url && !form.portfolio_url">
+            <i class="fa-solid fa-link-slash"></i> Aucun lien ajoute
+          </div>
+        </div>
+
+        <div class="ep-checklist">
+          <div class="ep-check-item" [class.done]="!!form.linkedin_url">
+            <i [class]="form.linkedin_url ? 'fa-solid fa-check' : 'fa-solid fa-circle'"></i>
+            <span>LinkedIn ajoute</span>
+          </div>
+          <div class="ep-check-item" [class.done]="!!form.github_url">
+            <i [class]="form.github_url ? 'fa-solid fa-check' : 'fa-solid fa-circle'"></i>
+            <span>GitHub ajoute</span>
+          </div>
+          <div class="ep-check-item" [class.done]="!!form.portfolio_url">
+            <i [class]="form.portfolio_url ? 'fa-solid fa-check' : 'fa-solid fa-circle'"></i>
+            <span>Portfolio ajoute</span>
+          </div>
+          <div class="ep-check-item" [class.done]="skills.length > 0">
+            <i [class]="skills.length > 0 ? 'fa-solid fa-check' : 'fa-solid fa-circle'"></i>
+            <span>Competences ajoutees</span>
+          </div>
+          <div class="ep-check-item" [class.done]="!!form.cv_path">
+            <i [class]="form.cv_path ? 'fa-solid fa-check' : 'fa-solid fa-circle'"></i>
+            <span>CV uploadé</span>
+          </div>
+        </div>
+
+        <div class="ep-preview-divider"></div>
+
+        <div class="ep-cv-mini-note">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Cette page centralise vos liens publics, votre CV PDF et les competences utilisees pour le matching.</span>
+        </div>
+
+        <button type="submit" class="ep-save-btn" [class.saved]="saveDone && !saving" [disabled]="saving">
+          <span class="ep-save-content" *ngIf="!saving && !saveDone">
+            <i class="fa-solid fa-floppy-disk"></i>
+            Enregistrer mon CV
+          </span>
+          <span class="ep-save-content" *ngIf="!saving && saveDone">
+            <i class="fa-solid fa-circle-check"></i>
+            Espace CV enregistre
+          </span>
+          <span class="ep-save-content" *ngIf="saving">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            Enregistrement...
+          </span>
+          <div class="ep-save-shine"></div>
+        </button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<app-cv-generator
+  *ngIf="showCvGenerator"
+  [profileForm]="form"
+  [profilePhotoUrl]="profilePhotoUrl"
+  [experiences]="experiences"
+  [formations]="formations"
+  [certifications]="certifications"
+  [langues]="langues"
+  [projects]="projects"
+  [skills]="skills"
+  (close)="showCvGenerator = false">
+</app-cv-generator>
+
+
+

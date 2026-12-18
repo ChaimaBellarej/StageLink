@@ -1,0 +1,27 @@
+<button
+  class="vt-btn-follow"
+  [class.following]="isFollowing"
+  [class.loading]="isLoading"
+  (click)="toggleFollow($event)"
+  [disabled]="isLoading"
+  [attr.aria-label]="isFollowing ? 'Se désabonner' : 'Suivre'">
+
+  <ng-container *ngIf="isLoading">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <span>Chargement…</span>
+  </ng-container>
+
+  <ng-container *ngIf="!isLoading && isFollowing">
+    <span class="fb-following-wrap">
+      <i class="fa-solid fa-check fb-check-icon"></i>
+      <i class="fa-solid fa-user-minus fb-unfollow-icon"></i>
+      <span class="fb-label-default">Suivi</span>
+      <span class="fb-label-hover">Se désabonner</span>
+    </span>
+  </ng-container>
+
+  <ng-container *ngIf="!isLoading && !isFollowing">
+    <i class="fa-solid fa-user-plus"></i>
+    <span>Suivre</span>
+  </ng-container>
+</button>

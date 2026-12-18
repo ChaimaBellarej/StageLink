@@ -1,0 +1,24 @@
+@import '../etudiant-profil/etudiant-profil.css';
+
+.ep-edit-side-note {
+  display: grid;
+  gap: .85rem;
+  width: 100%;
+  margin-bottom: 1.25rem;
+}
+
+.ep-edit-side-line {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .64);
+  border: 1px solid rgba(97, 45, 83, .10);
+  color: var(--dark);
+  font-size: .92rem;
+}
+
+.ep-edit-side-line i {
+  color: var(--rose);
+}

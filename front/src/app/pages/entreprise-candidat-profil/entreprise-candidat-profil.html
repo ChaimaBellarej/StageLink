@@ -1,0 +1,360 @@
+<div class="ds-root" [class.sidebar-collapsed]="sidebarCollapsed" [class.sidebar-open]="mobileSidebarOpen">
+  <aside class="ec-sidebar">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <div class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </div>
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="userData?.profile_photo_url; else sidebarInitials" [src]="userData?.profile_photo_url"
+              alt="avatar" />
+            <ng-template #sidebarInitials>{{ getInitials(userData?.name) }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ userData?.name || 'Entreprise' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Menu Principal</div>
+        <a routerLink="/entreprise/dashboard" class="ec-nav-item" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+          <span>Vue d'ensemble</span>
+        </a>
+        <a routerLink="/entreprise/offres" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()"
+          [routerLinkActiveOptions]="{exact: true}">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Gestion des offres</span>
+        </a>
+
+        <a routerLink="/entreprise/candidatures" class="ec-nav-item active" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-users-viewfinder"></i></span>
+          <span>Candidatures</span>
+        </a>
+        <a routerLink="/entreprise/messages" class="ec-nav-item" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-envelope-open-text"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Gestion</div>
+        <a routerLink="/entreprise/profil" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-building"></i></span>
+          <span>Profil Entreprise</span>
+        </a>
+        <a routerLink="/entreprise/parametres" class="ec-nav-item" routerLinkActive="active"
+          (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gears"></i></span>
+          <span>Parametres</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button class="ec-nav-item ec-nav-logout" type="button" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-power-off"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <div class="ds-main">
+    <header class="ds-navbar">
+      <button class="ds-burger" (click)="openMobileSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div class="ds-breadcrumb">
+        <span class="ds-bc-home"><i class="fa-solid fa-house"></i></span>
+        <i class="fa-solid fa-chevron-right ds-bc-sep"></i>
+        <span><a routerLink="/entreprise/candidatures" class="cp-breadcrumb-link">Candidatures</a></span>
+        <i class="fa-solid fa-chevron-right ds-bc-sep"></i>
+        <span class="ds-bc-current">Profil etudiant</span>
+      </div>
+
+      <div class="ds-navbar-actions">
+        <app-notification-bell></app-notification-bell>
+
+        <div class="ds-avatar-menu-wrap">
+          <button class="ds-avatar-trigger" type="button" (click)="toggleAvatarMenu()">
+            <div class="ds-avatar-wrap">
+              <div class="ds-nav-avatar">
+                <img *ngIf="userData?.profile_photo_url; else topInitials" [src]="userData?.profile_photo_url"
+                  alt="avatar" />
+                <ng-template #topInitials>{{ getInitials(userData?.name) }}</ng-template>
+              </div>
+            </div>
+          </button>
+          <div class="ds-avatar-dropdown" [class.open]="avatarMenuOpen">
+            <button class="ds-avatar-dropdown-item" (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Deconnexion</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="ds-content">
+      <div class="cp-state cp-state-loading" *ngIf="loading">
+        <i class="fa-solid fa-circle-notch fa-spin"></i>
+        <span>Chargement du profil etudiant...</span>
+      </div>
+
+      <div class="cp-state cp-state-error" *ngIf="error && !loading">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ error }}</span>
+      </div>
+
+      <ng-container *ngIf="!loading && etudiant && candidature">
+        <div class="cp-hero ds-anim-1">
+          <div class="cp-hero-grid"></div>
+          <div class="cp-hero-orb cp-orb-1"></div>
+          <div class="cp-hero-orb cp-orb-2"></div>
+
+          <div class="cp-hero-main">
+            <div class="cp-hero-copy">
+              <div class="cp-hero-tag">
+                <span class="cp-hero-pulse"></span>
+                Profil du candidat
+              </div>
+              <h1 class="cp-hero-title">
+                {{ etudiant.name || 'Etudiant' }}
+              </h1>
+              <p class="cp-hero-sub">
+                Candidature recue pour <strong>{{ candidature.offre?.titre || 'votre offre' }}</strong>
+              </p>
+
+              <div class="cp-hero-meta">
+                <span class="cp-meta-pill">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                  {{ etudiant.university || 'Universite non renseignee' }}
+                </span>
+                <span class="cp-meta-pill">
+                  <i class="fa-solid fa-location-dot"></i>
+                  {{ etudiant.city || 'Ville non renseignee' }}
+                </span>
+                <span class="cp-meta-pill cp-meta-status" [ngClass]="'cp-status-' + candidature.statut">
+                  <i class="fa-solid fa-circle-dot"></i>
+                  {{ candidature.statut }}
+                </span>
+              </div>
+            </div>
+
+            <div class="cp-hero-side">
+              <div class="cp-avatar-card">
+                <div class="cp-avatar">
+                  <img *ngIf="etudiant.profile_photo_url; else candidateInitials" [src]="etudiant.profile_photo_url"
+                    alt="photo de profil" />
+                  <ng-template #candidateInitials>{{ getInitials(etudiant.name) }}</ng-template>
+                </div>
+                <div class="cp-avatar-info">
+                  <strong>{{ etudiant.name }}</strong>
+                  <span>{{ etudiant.email }}</span>
+                </div>
+              </div>
+
+              <div class="cp-hero-actions">
+                <a routerLink="/entreprise/candidatures" class="cp-ghost-btn">
+                  <i class="fa-solid fa-arrow-left"></i>
+                  Retour aux candidatures
+                </a>
+                <button type="button" class="cp-primary-btn" *ngIf="candidature.conversation?.id"
+                  (click)="openConversation()">
+                  <i class="fa-solid fa-comment-dots"></i>
+                  Ouvrir la conversation
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cp-grid ds-anim-2">
+          <section class="cp-col-main">
+            <article class="cp-card">
+              <div class="cp-card-head">
+                <div>
+                  <span class="cp-kicker"><i class="fa-solid fa-address-card"></i> Profil</span>
+                  <h2 class="cp-card-title">Informations generales</h2>
+                </div>
+              </div>
+
+              <div class="cp-info-grid">
+                <div class="cp-info-item">
+                  <span class="cp-info-label">Email</span>
+                  <strong>{{ etudiant.email || 'Non renseigne' }}</strong>
+                </div>
+                <div class="cp-info-item">
+                  <span class="cp-info-label">Telephone</span>
+                  <strong>{{ etudiant.phone || 'Non renseigne' }}</strong>
+                </div>
+                <div class="cp-info-item">
+                  <span class="cp-info-label">Ville</span>
+                  <strong>{{ etudiant.city || 'Non renseignee' }}</strong>
+                </div>
+                <div class="cp-info-item">
+                  <span class="cp-info-label">Niveau</span>
+                  <strong>{{ etudiant.level || 'Non renseigne' }}</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="cp-card">
+              <div class="cp-card-head">
+                <div>
+                  <span class="cp-kicker"><i class="fa-solid fa-graduation-cap"></i> Academique</span>
+                  <h2 class="cp-card-title">Parcours etudiant</h2>
+                </div>
+              </div>
+
+              <div class="cp-info-grid">
+                <div class="cp-info-item">
+                  <span class="cp-info-label">Universite</span>
+                  <strong>{{ etudiant.university || 'Non renseignee' }}</strong>
+                </div>
+                <div class="cp-info-item">
+                  <span class="cp-info-label">Filiere</span>
+                  <strong>{{ etudiant.field_of_study || 'Non renseignee' }}</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="cp-card">
+              <div class="cp-card-head">
+                <div>
+                  <span class="cp-kicker"><i class="fa-solid fa-align-left"></i> Presentation</span>
+                  <h2 class="cp-card-title">Bio du candidat</h2>
+                </div>
+              </div>
+
+              <p class="cp-text" *ngIf="etudiant.bio; else noBio">{{ etudiant.bio }}</p>
+              <ng-template #noBio>
+                <p class="cp-empty">Cet etudiant n'a pas encore ajoute de bio a son profil.</p>
+              </ng-template>
+            </article>
+
+            <article class="cp-card">
+              <div class="cp-card-head">
+                <div>
+                  <span class="cp-kicker"><i class="fa-solid fa-code"></i> Competences</span>
+                  <h2 class="cp-card-title">Competences techniques</h2>
+                </div>
+              </div>
+
+              <div class="cp-skill-list" *ngIf="etudiant.skills?.length; else noSkills">
+                <span class="cp-skill-tag" *ngFor="let skill of etudiant.skills">{{ skill }}</span>
+              </div>
+              <ng-template #noSkills>
+                <p class="cp-empty">Aucune competence technique n'a encore ete ajoutee.</p>
+              </ng-template>
+            </article>
+
+            <article class="cp-card">
+              <div class="cp-card-head">
+                <div>
+                  <span class="cp-kicker"><i class="fa-solid fa-paper-plane"></i> Candidature</span>
+                  <h2 class="cp-card-title">Motivation pour cette offre</h2>
+                </div>
+              </div>
+
+              <p class="cp-text" *ngIf="candidature.motivation; else noMotivation">{{ candidature.motivation }}</p>
+              <ng-template #noMotivation>
+                <p class="cp-empty">Aucun message de motivation n'a ete ajoute avec cette candidature.</p>
+              </ng-template>
+            </article>
+          </section>
+
+          <aside class="cp-col-side">
+            <article class="cp-side-card">
+              <div class="cp-side-head">
+                <h3>Acces rapide</h3>
+              </div>
+
+              <div class="cp-side-actions">
+                <a *ngIf="etudiant.cv_url; else noCv" [href]="etudiant.cv_url" target="_blank" rel="noopener"
+                  class="cp-side-btn cp-side-btn-primary">
+                  <i class="fa-solid fa-file-pdf"></i>
+                  Voir le CV
+                </a>
+                <ng-template #noCv>
+                  <div class="cp-side-btn cp-side-btn-disabled">
+                    <i class="fa-solid fa-file-circle-xmark"></i>
+                    Aucun CV disponible
+                  </div>
+                </ng-template>
+
+                <button type="button" class="cp-side-btn" *ngIf="candidature.conversation?.id"
+                  (click)="openConversation()">
+                  <i class="fa-solid fa-comments"></i>
+                  Ouvrir la messagerie
+                </button>
+              </div>
+            </article>
+
+            <article class="cp-side-card">
+              <div class="cp-side-head">
+                <h3>Presence professionnelle</h3>
+              </div>
+
+              <div class="cp-link-list" *ngIf="hasProfessionalLinks(); else noLinks">
+                <a *ngIf="etudiant.linkedin_url" [href]="etudiant.linkedin_url" target="_blank" rel="noopener"
+                  class="cp-link-btn">
+                  <i class="fa-brands fa-linkedin"></i>
+                  LinkedIn
+                </a>
+                <a *ngIf="etudiant.github_url" [href]="etudiant.github_url" target="_blank" rel="noopener"
+                  class="cp-link-btn">
+                  <i class="fa-brands fa-github"></i>
+                  GitHub
+                </a>
+                <a *ngIf="etudiant.portfolio_url" [href]="etudiant.portfolio_url" target="_blank" rel="noopener"
+                  class="cp-link-btn">
+                  <i class="fa-solid fa-globe"></i>
+                  Portfolio
+                </a>
+              </div>
+              <ng-template #noLinks>
+                <p class="cp-empty">Aucun lien professionnel n'a ete ajoute.</p>
+              </ng-template>
+            </article>
+
+            <article class="cp-side-card">
+              <div class="cp-side-head">
+                <h3>Resume de candidature</h3>
+              </div>
+
+              <div class="cp-summary-item">
+                <span>Offre</span>
+                <strong>{{ candidature.offre?.titre || 'Offre' }}</strong>
+              </div>
+              <div class="cp-summary-item">
+                <span>Statut</span>
+                <strong>{{ candidature.statut }}</strong>
+              </div>
+              <div class="cp-summary-item">
+                <span>Envoyee le</span>
+                <strong>{{ candidature.created_at | date:'mediumDate' }}</strong>
+              </div>
+              <div class="cp-summary-item">
+                <span>Competences</span>
+                <strong>{{ getSkillCount() }}</strong>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </ng-container>
+    </main>
+  </div>
+</div>
+
+

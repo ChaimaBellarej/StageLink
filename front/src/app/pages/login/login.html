@@ -1,0 +1,267 @@
+<!-- login.html -->
+<div class="lp">
+
+  <!-- ══════════════════════════════════════════
+       LEFT PANEL — Dark immersive showcase
+  ══════════════════════════════════════════ -->
+  <div class="lp-left">
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="lp-grid"></div>
+
+    <!-- Logo -->
+    <a routerLink="/" class="lp-logo">
+      <img src="/assets/images/white.png" alt="StageLink" class="lp-logo-image">
+    </a>
+
+    <!-- Hero text -->
+    <div class="lp-hero">
+      <div class="lp-hero-tag">
+        <span class="lp-pulse"></span>
+        Bon retour parmi nous
+      </div>
+      <h1 class="lp-hero-title">
+        Vos opportunités<br/>
+        vous <em>attendent</em>
+      </h1>
+      <p class="lp-hero-sub">
+        Matching · Recommandations · Candidatures
+      </p>
+    </div>
+
+    <!-- 3D Scene -->
+    <div class="lp-scene">
+
+      <!-- Offres card -->
+      <div class="lp-card lp-card-main">
+        <div class="lpc-top">
+          <span class="lpc-section-title">
+            <i class="fa-solid fa-fire"></i>
+            Offres recommandées
+          </span>
+          <span class="lpc-count">+12 aujourd'hui</span>
+        </div>
+
+        <div class="lpc-offer">
+          <div class="lpc-offer-logo">T</div>
+          <div class="lpc-offer-info">
+            <div class="lpc-offer-title">Développeur Full Stack</div>
+            <div class="lpc-offer-meta">TechStart · Tunis · PFE</div>
+          </div>
+          <div class="lpc-offer-score">94%</div>
+        </div>
+
+        <div class="lpc-offer lpc-offer-mid">
+          <div class="lpc-offer-logo" style="background:linear-gradient(135deg,#612D53,#853953)">A</div>
+          <div class="lpc-offer-info">
+            <div class="lpc-offer-title">Backend Laravel</div>
+            <div class="lpc-offer-meta">Axepta · Sfax · Stage été</div>
+          </div>
+          <div class="lpc-offer-score">88%</div>
+        </div>
+
+        <div class="lpc-offer lpc-offer-dim">
+          <div class="lpc-offer-logo" style="background:linear-gradient(135deg,#1a6b5a,#2a9d7c)">N</div>
+          <div class="lpc-offer-info">
+            <div class="lpc-offer-title">Angular Developer</div>
+            <div class="lpc-offer-meta">Neopolis · Tunis · PFA</div>
+          </div>
+          <div class="lpc-offer-score">82%</div>
+        </div>
+
+        <div class="lpc-footer">
+          <span><i class="fa-solid fa-bolt"></i> Mise à jour il y a 3 min</span>
+          <span class="lpc-voir">Voir tout →</span>
+        </div>
+      </div>
+
+      <!-- Floating chips -->
+      <div class="lp-chip lp-chip-1">
+        <i class="fa-solid fa-bell"></i>
+        3 nouvelles candidatures
+      </div>
+      <div class="lp-chip lp-chip-2">
+        <i class="fa-solid fa-chart-line"></i>
+        Score moyen : 87%
+      </div>
+
+      <!-- Skill gap mini card -->
+      <div class="lp-gap-card">
+        <div class="lp-gap-title">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          Skill Gap Detector
+        </div>
+        <div class="lp-gap-row">
+          <span class="lp-gap-skill">Docker</span>
+          <div class="lp-gap-bar"><div class="lp-gap-fill" style="width:35%"></div></div>
+          <span class="lp-gap-pct">35%</span>
+        </div>
+        <div class="lp-gap-row">
+          <span class="lp-gap-skill">Vue.js</span>
+          <div class="lp-gap-bar"><div class="lp-gap-fill" style="width:55%;animation-delay:.2s"></div></div>
+          <span class="lp-gap-pct">55%</span>
+        </div>
+        <div class="lp-gap-row">
+          <span class="lp-gap-skill">Redis</span>
+          <div class="lp-gap-bar"><div class="lp-gap-fill" style="width:20%;animation-delay:.4s"></div></div>
+          <span class="lp-gap-pct">20%</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom stats -->
+    <div class="lp-stats">
+      <div class="lp-stat">
+        <span class="lp-stat-n">800<sup>+</sup></span>
+        <span class="lp-stat-l">Offres actives</span>
+      </div>
+      <div class="lp-stat-div"></div>
+      <div class="lp-stat">
+        <span class="lp-stat-n">87%</span>
+        <span class="lp-stat-l">Match moyen</span>
+      </div>
+      <div class="lp-stat-div"></div>
+      <div class="lp-stat">
+        <span class="lp-stat-n">48h</span>
+        <span class="lp-stat-l">Réponse moy.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       RIGHT PANEL — Login Form
+  ══════════════════════════════════════════ -->
+  <div class="lp-right">
+    <div class="lp-form-wrap">
+
+      <!-- Mobile logo -->
+      <a routerLink="/" class="lp-logo lp-logo-mobile">
+        <img src="/assets/images/white.png" alt="StageLink" class="lp-logo-image">
+      </a>
+
+      <!-- Heading -->
+      <div class="lp-heading">
+        <h2 class="lp-title">Bienvenue</h2>
+        <p class="lp-subtitle">Connectez-vous pour accéder à votre espace</p>
+      </div>
+
+      <!-- Error -->
+      <div class="lp-error" *ngIf="errorMsg">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        {{ errorMsg }}
+      </div>
+
+      <!-- Form -->
+      <form class="lp-form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Email -->
+        <div class="lp-field lp-anim-1">
+          <label class="lp-label">Adresse email</label>
+          <div class="lp-input-wrap" [class.has-value]="!!form.email">
+            <i class="fa-solid fa-envelope lp-input-icon"></i>
+            <input
+              type="email"
+              class="lp-input"
+              placeholder="vous@email.com"
+              [(ngModel)]="form.email"
+              name="email"
+              autocomplete="email"
+              [class.lp-input-error]="touched && !form.email"
+            />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="lp-field lp-anim-2">
+          <div class="lp-label-row">
+            <label class="lp-label">Mot de passe</label>
+            <a routerLink="/forgot-password" class="lp-forgot">Mot de passe oublié ?</a>
+          </div>
+          <div class="lp-input-wrap" [class.has-value]="!!form.password">
+            <i class="fa-solid fa-lock lp-input-icon"></i>
+            <input
+              [type]="showPwd ? 'text' : 'password'"
+              class="lp-input"
+              placeholder="Votre mot de passe"
+              [(ngModel)]="form.password"
+              name="password"
+              autocomplete="current-password"
+              [class.lp-input-error]="touched && !form.password"
+            />
+            <button type="button" class="lp-eye" (click)="showPwd=!showPwd">
+              <i [class]="showPwd ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye'"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember me -->
+        <label class="lp-remember lp-anim-3">
+          <input type="checkbox" [(ngModel)]="rememberMe" name="remember"/>
+          <span class="lp-checkbox">
+            <i class="fa-solid fa-check"></i>
+          </span>
+          Se souvenir de moi
+        </label>
+
+        <!-- Submit -->
+        <button type="submit" class="lp-submit lp-anim-4"
+                [class.loading]="loading"
+                [disabled]="loading">
+          <span class="lp-submit-inner" *ngIf="!loading">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            Se connecter
+          </span>
+          <span class="lp-submit-loader" *ngIf="loading">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            Connexion en cours…
+          </span>
+        </button>
+
+      
+
+      </form>
+
+      <!-- SOCIAL LOGIN SECTION -->
+      <div class="lp-social-section lp-anim-5">
+        <div class="lp-social-divider">
+          <span></span>
+          <p>Or Continue With</p>
+          <span></span>
+        </div>
+
+        <div class="lp-social-btns">
+          <button type="button" class="lp-social-btn lp-btn-google" (click)="loginWith('google')">
+            <img src="https://img.icons8.com/color/512/google-logo.png" alt="Google">
+          </button>
+          <button type="button" class="lp-social-btn lp-btn-facebook" (click)="loginWith('facebook')">
+            <img src="https://img.icons8.com/color/512/facebook-new.png" alt="Facebook">
+          </button>
+          <button type="button" class="lp-social-btn lp-btn-apple" (click)="loginWith('apple')">
+            <img src="https://img.icons8.com/ios-filled/512/mac-os.png" alt="Apple">
+          </button>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="lp-divider lp-anim-5">
+        <span></span>
+        <p>Pas encore de compte ?</p>
+        <span></span>
+      </div>
+
+      <!-- Register CTA -->
+      <a routerLink="/register" class="lp-register-cta lp-anim-5">
+        <i class="fa-solid fa-user-plus"></i>
+        Créer un compte gratuit
+        <i class="fa-solid fa-arrow-right lp-arrow"></i>
+      </a>
+
+    </div>
+  </div>
+
+</div>
+

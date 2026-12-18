@@ -1,0 +1,245 @@
+<div class="adm-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="adm-main">
+    <div class="adm-header">
+      <div class="det-header-main">
+        <a routerLink="/admin/moderation" class="adm-back-link" aria-label="Retour a la moderation">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+          <h1 class="adm-header-title">{{ report ? 'Signalement #' + report.id : 'D&eacute;tail du signalement' }}</h1>
+          <p class="adm-header-sub">Analysez le contenu signal&eacute; et appliquez les actions de mod&eacute;ration adapt&eacute;es.</p>
+        </div>
+      </div>
+
+      <div class="det-header-actions" *ngIf="report">
+        <button class="adm-btn adm-btn--ghost" [disabled]="submitting" (click)="updateStatus('pending')" *ngIf="report.status !== 'pending'">
+          Remettre en attente
+        </button>
+        <button class="adm-btn adm-btn--ghost" [disabled]="submitting" (click)="updateStatus('under_review')" *ngIf="report.status === 'pending'">
+          Passer en cours
+        </button>
+        <button class="adm-btn adm-btn--ghost" [disabled]="submitting" (click)="updateStatus('rejected')" *ngIf="report.status !== 'rejected'">
+          Rejeter
+        </button>
+        <button class="adm-btn adm-btn--primary" [disabled]="submitting" (click)="updateStatus('resolved')" *ngIf="report.status !== 'resolved'">
+          Marquer comme r&eacute;solu
+        </button>
+      </div>
+    </div>
+
+    <div class="adm-body det-body">
+      <div class="adm-alert adm-alert--info" *ngIf="loading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        Chargement des d&eacute;tails...
+      </div>
+
+      <div class="adm-alert adm-alert--success" *ngIf="!loading && info">
+        <i class="fa-solid fa-circle-check"></i>
+        {{ info }}
+      </div>
+
+      <div class="adm-alert adm-alert--error" *ngIf="!loading && error">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        {{ error }}
+      </div>
+
+      <div class="det-grid" *ngIf="!loading && report">
+        <div class="det-main">
+          <section class="adm-card det-card">
+            <div class="det-card-head">
+              <div>
+                <h2>Informations sur le signalement</h2>
+                <p class="det-card-sub">Faites &eacute;voluer le statut, puis appliquez une action adapt&eacute;e &agrave; la priorit&eacute; du dossier.</p>
+              </div>
+              <span [class]="'det-prio-badge ' + getPriorityClass(report.priority)">{{ getPriorityLabel(report.priority) }}</span>
+            </div>
+
+            <div class="det-quick-chips">
+              <span class="det-quick-chip">
+                <i class="fa-solid" [ngClass]="getTargetIcon(report.target_type)"></i>
+                {{ getTargetLabel(report.target_type) }}
+              </span>
+              <span class="det-quick-chip det-quick-chip--status">
+                <i class="fa-solid fa-shield-halved"></i>
+                {{ getStatusLabel(report.status) }}
+              </span>
+              <span class="det-quick-chip">
+                <i class="fa-solid fa-user"></i>
+                {{ report.reporter?.name || 'Auteur inconnu' }}
+              </span>
+              <span class="det-quick-chip">
+                <i class="fa-solid fa-layer-group"></i>
+                {{ similarCount }} signalement{{ similarCount > 1 ? 's' : '' }} similaire{{ similarCount > 1 ? 's' : '' }}
+              </span>
+            </div>
+
+            <div class="det-info-grid">
+              <div class="det-info-item">
+                <span class="det-info-label">Type</span>
+                <span class="det-info-value">{{ getTargetLabel(report.target_type) }}</span>
+              </div>
+              <div class="det-info-item">
+                <span class="det-info-label">Statut actuel</span>
+                <span class="det-info-value">{{ getStatusLabel(report.status) }}</span>
+              </div>
+              <div class="det-info-item">
+                <span class="det-info-label">Raison</span>
+                <span class="det-info-value">{{ report.reason }}</span>
+              </div>
+              <div class="det-info-item">
+                <span class="det-info-label">Date du signalement</span>
+                <span class="det-info-value">{{ report.created_at | date:'medium' }}</span>
+              </div>
+              <div class="det-info-item">
+                <span class="det-info-label">Signal&eacute; par</span>
+                <span class="det-info-value">{{ report.reporter?.name }}</span>
+              </div>
+              <div class="det-info-item">
+                <span class="det-info-label">Signalements similaires</span>
+                <span class="det-info-value det-count-badge">{{ similarCount }} autres</span>
+              </div>
+            </div>
+
+            <div class="det-desc" *ngIf="report.description || report.custom_reason">
+              <h3>D&eacute;tails compl&eacute;mentaires</h3>
+              <p>
+                <strong *ngIf="report.custom_reason">Motif libre :</strong>
+                <span *ngIf="report.custom_reason">{{ report.custom_reason }}</span>
+                <span *ngIf="report.custom_reason && report.description"> · </span>
+                <span *ngIf="report.description">{{ report.description }}</span>
+              </p>
+            </div>
+          </section>
+
+          <section class="adm-card det-card">
+            <div class="det-card-head det-card-head--content">
+              <div>
+                <h2>Contenu signal&eacute;</h2>
+                <p class="det-card-sub">Pr&eacute;visualisez l'objet du signalement avant toute action.</p>
+              </div>
+            </div>
+
+            <div class="det-target-preview det-target-preview--evaluation" *ngIf="report.target_type === 'evaluation'">
+              <div class="det-preview-header">
+                <span class="det-preview-icon"><i class="fa-solid fa-star-half-stroke"></i></span>
+                <strong>Avis publi&eacute; par un &eacute;tudiant</strong>
+              </div>
+              <div class="det-preview-body">
+                <p>"{{ report.target?.commentaire || 'Le contenu n est plus disponible.' }}"</p>
+                <div class="det-preview-meta">
+                  Note : {{ report.target?.note ?? '-' }}/5 · Date : {{ report.target?.created_at | date }}
+                </div>
+              </div>
+            </div>
+
+            <div class="det-target-preview det-target-preview--entreprise" *ngIf="report.target_type === 'entreprise'">
+              <div class="det-preview-header">
+                <span class="det-preview-icon"><i class="fa-solid fa-building"></i></span>
+                <strong>Profil entreprise : {{ report.target?.name || 'Profil indisponible' }}</strong>
+              </div>
+              <div class="det-preview-body">
+                <p>{{ report.target?.slogan || 'Aucun slogan disponible.' }}</p>
+                <div class="det-preview-meta">
+                  Secteur : {{ report.target?.industry || '-' }} · Lieu : {{ report.target?.city || report.target?.address || '-' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="det-target-preview det-target-preview--offre" *ngIf="report.target_type === 'offre'">
+              <div class="det-preview-header">
+                <span class="det-preview-icon"><i class="fa-solid fa-briefcase"></i></span>
+                <strong>Offre de stage : {{ report.target?.titre || 'Offre indisponible' }}</strong>
+              </div>
+              <div class="det-preview-body">
+                <p>{{ report.target?.description || 'Aucune description disponible.' }}</p>
+                <div class="det-preview-meta">
+                  Statut : {{ report.target?.statut || '-' }} · Lieu : {{ report.target?.lieu || '-' }}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="det-side">
+          <section class="adm-card det-card">
+            <div class="det-card-head det-card-head--stacked">
+              <div>
+                <h2>Actions de moderation</h2>
+                <p class="det-card-sub">Les recommandations changent selon le type de signalement et sa priorit&eacute;.</p>
+              </div>
+            </div>
+
+            <div class="det-action-list" *ngIf="availableActions.length > 0; else noActions">
+              <button
+                *ngFor="let action of availableActions"
+                [class]="getActionBtnClass(action)"
+                [disabled]="submitting"
+                (click)="openActionModal(action)"
+              >
+                <span class="det-action-icon">
+                  <i class="fa-solid" [ngClass]="action.icon"></i>
+                </span>
+                <span class="det-action-content">
+                  <span class="det-action-title-row">
+                    <span>{{ action.label }}</span>
+                    <span class="det-action-reco" *ngIf="action.recommended">Recommand&eacute;e</span>
+                  </span>
+                  <small>{{ action.description }}</small>
+                </span>
+                <i class="fa-solid fa-chevron-right det-action-arrow"></i>
+              </button>
+            </div>
+
+            <ng-template #noActions>
+              <div class="det-empty-actions">
+                Aucune action sp&eacute;cifique disponible pour ce signalement.
+              </div>
+            </ng-template>
+          </section>
+
+          <section class="adm-card det-card">
+            <h2>Notes administratives</h2>
+            <p class="det-card-sub det-note-helper">Cette note sera enregistr&eacute;e avec les changements de statut et avec l'action de mod&eacute;ration confirm&eacute;e.</p>
+            <textarea class="det-note-input" [(ngModel)]="adminNote" placeholder="Ajoutez une note interne..."></textarea>
+            <div class="det-resolver-info" *ngIf="report.resolver">
+              Trait&eacute; par <strong>{{ report.resolver.name }}</strong> le {{ report.resolved_at | date }}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="adm-delete-overlay" [class.open]="actionModal.open" (click)="closeActionModal()">
+  <div class="adm-delete-modal" [class.open]="actionModal.open" (click)="$event.stopPropagation()">
+    <div class="adm-delete-icon">
+      <i class="fa-solid" [ngClass]="actionModal.action?.icon || 'fa-triangle-exclamation'"></i>
+    </div>
+
+    <h3 class="adm-delete-title">{{ getActionModalTitle() }}</h3>
+    <p class="adm-delete-desc">
+      {{ getActionModalDescription() }}
+      <br />Cette action est <span class="adm-delete-warn">sensible et imm&eacute;diate</span>.
+    </p>
+
+    <div class="adm-delete-actions">
+      <button class="adm-delete-cancel" type="button" (click)="closeActionModal()">
+        <i class="fa-solid fa-xmark"></i>
+        Annuler
+      </button>
+      <button class="adm-delete-confirm" type="button" (click)="confirmAction()" [disabled]="actionModal.loading">
+        <span *ngIf="!actionModal.loading">
+          <i class="fa-solid" [ngClass]="actionModal.action?.icon || 'fa-check'"></i>
+          {{ getActionConfirmLabel() }}
+        </span>
+        <span *ngIf="actionModal.loading">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          Traitement...
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

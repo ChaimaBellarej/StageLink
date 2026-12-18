@@ -1,0 +1,70 @@
+/* ── Search Section ───────────────────────────────────────── */
+.ds-search-section {
+  margin-bottom: 1rem;
+}
+
+.ds-search-bar {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 16px;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.ds-search-bar:focus-within {
+  box-shadow: 0 8px 24px rgba(133, 57, 83, 0.08);
+  border-color: rgba(133, 57, 83, 0.2);
+  transform: translateY(-1px);
+}
+
+.ds-search-icon {
+  color: #94a3b8;
+  font-size: 1.1rem;
+  margin-right: 12px;
+}
+
+.ds-search-bar:focus-within .ds-search-icon {
+  color: var(--rose);
+}
+
+.ds-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 1rem;
+  color: var(--dark);
+  font-family: inherit;
+  font-weight: 500;
+  width: 100%;
+}
+
+.ds-search-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.ds-search-clear {
+  background: #f1f5f9;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+  margin-left: 10px;
+}
+
+.ds-search-clear:hover {
+  background: #e2e8f0;
+  color: var(--rose);
+}

@@ -1,0 +1,458 @@
+@import "../dashboard-entreprise/dashboard-entreprise.css";
+@import "../entreprise-offres/entreprise-offres.css";
+
+.ec-logo-image {
+  height: 40px !important;
+  width: auto !important;
+  max-width: 180px !important;
+  object-fit: contain;
+}
+
+.ds-mono {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.ds-top-row {
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.035), rgba(133, 57, 83, 0.03));
+}
+
+.ds-top-row td:first-child {
+  position: relative;
+}
+
+.ds-top-row td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+}
+
+.ds-user-meta {
+  min-width: 0;
+}
+
+.ds-user-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.15rem;
+}
+
+.ds-top-candidature-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(34, 197, 94, 0.12));
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  color: #15803d;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ds-top-candidature-tag i {
+  font-size: 0.62rem;
+}
+
+.ds-ats-top-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(34, 197, 94, 0.12));
+  border: 1px solid rgba(22, 163, 74, 0.22);
+  color: #15803d;
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ds-ats-top-tag i {
+  font-size: 0.58rem;
+}
+
+/* Custom Status Pill */
+.ds-status-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.ds-status-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: transparent;
+  border: 1px solid transparent;
+  padding: 0.45rem 2rem 0.45rem 2.2rem;
+  border-radius: 50px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.25s ease;
+  display: inline-block;
+  line-height: 1;
+}
+
+.ds-status-icon-fixed {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85rem;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ds-status-chevron {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.65rem;
+  pointer-events: none;
+  transition: transform 0.25s;
+}
+
+.ds-status-pill:focus + .ds-status-chevron {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.ds-status-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* En attente */
+.ds-status-pill.en_attente {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(251, 191, 36, 0.08));
+  color: #92400e;
+  border-color: rgba(245, 158, 11, 0.3);
+  animation: ds-status-glow 3s infinite ease-in-out;
+}
+.ds-status-pill.en_attente:focus {
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+}
+.ds-status-chevron.en_attente {
+  color: #d97706;
+}
+.ds-status-icon-fixed.en_attente {
+  color: #d97706;
+  animation: ds-status-pulse 2s infinite ease-in-out;
+}
+
+@keyframes ds-status-glow {
+  0%, 100% { box-shadow: 0 2px 10px rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.3); }
+  50% { box-shadow: 0 2px 20px rgba(245, 158, 11, 0.25); border-color: rgba(245, 158, 11, 0.5); }
+}
+
+@keyframes ds-status-pulse {
+  0%, 100% { transform: translateY(-50%) scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: translateY(-50%) scale(1.15) rotate(15deg); opacity: 0.7; }
+}
+
+/* Acceptée */
+.ds-status-pill.acceptee {
+  background-color: rgba(22, 163, 74, 0.08);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.2);
+}
+.ds-status-pill.acceptee:focus {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+.ds-status-chevron.acceptee {
+  color: #15803d;
+}
+
+/* Refusée */
+.ds-status-pill.refusee {
+  background-color: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+.ds-status-pill.refusee:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+.ds-status-chevron.refusee {
+  color: #dc2626;
+}
+
+/* Modal Styles */
+.ds-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.ds-modal {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 20px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.ds-modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ds-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--plum);
+}
+
+.ds-modal-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.ds-modal-close:hover { color: #64748b; }
+
+.ds-modal-body { padding: 24px; }
+.ds-modal-sub { color: #64748b; font-size: 0.9rem; margin-bottom: 20px; line-height: 1.5; }
+.ds-modal-footer {
+  padding: 16px 24px;
+  background: #f8fafc;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.ds-textarea { resize: vertical; min-height: 120px; }
+
+.ds-refusal-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ds-refusal-opt-btn {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-refusal-opt-btn:hover {
+  border-color: var(--plum);
+  background: #fafafa;
+  color: var(--plum);
+}
+
+.ds-refusal-opt-btn.active {
+  border-color: var(--plum);
+  background: rgba(97, 45, 83, 0.05);
+  color: var(--plum);
+  box-shadow: 0 4px 12px rgba(97, 45, 83, 0.1);
+}
+
+.ds-refusal-opt-btn i {
+  font-size: 0.9rem;
+}
+
+.ds-anim-up {
+  animation: modalUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* === Modal Buttons === */
+.ds-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 12px 22px; border-radius: 12px;
+  font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  transition: all 0.25s; border: none; font-family: inherit;
+}
+
+.ds-btn--outline {
+  background: transparent; border: 1.5px solid #e2e8f0; color: #64748b;
+}
+.ds-btn--outline:hover { border-color: #94a3b8; background: #f8fafc; }
+
+.ds-btn--plum {
+  background: #612D53; color: white;
+}
+.ds-btn--plum:hover:not(:disabled) {
+  background: #4a2040;
+  box-shadow: 0 6px 18px rgba(97, 45, 83, 0.3);
+  transform: translateY(-1px);
+}
+.ds-btn--plum:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* === Modal max-width override for refusal === */
+.ds-modal { max-width: 560px; }
+
+/* === Refusal info banner at top of modal === */
+.ds-refusal-candidate-banner {
+  background: #fdf8fc;
+  border: 1px solid rgba(97, 45, 83, 0.12);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.ds-refusal-candidate-avatar {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(97, 45, 83, 0.1);
+  color: #612D53; font-size: 1rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.ds-refusal-candidate-info strong { display: block; font-size: 0.95rem; color: #1e293b; font-weight: 700; }
+.ds-refusal-candidate-info span   { font-size: 0.82rem; color: #94a3b8; }
+
+/* === Character counter === */
+.ds-char-count {
+  text-align: right;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+.ds-char-count.warn { color: #f59e0b; }
+
+/* Convention Button Premium */
+.ds-btn-icon-plum {
+  background: rgba(97, 45, 83, 0.05) !important;
+  color: #612D53 !important;
+  border: 1.5px solid rgba(97, 45, 83, 0.15) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.ds-btn-icon-plum:hover:not(:disabled) {
+  background: #612D53 !important;
+  color: white !important;
+  border-color: #612D53 !important;
+  box-shadow: 0 4px 12px rgba(97, 45, 83, 0.25);
+  transform: translateY(-2px);
+}
+
+.ds-btn-icon-plum:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ds-btn-icon-plum i {
+  font-size: 1.1rem;
+}
+
+
+/* ── Search Section ───────────────────────────────────────── */
+.ds-search-section {
+  margin-bottom: 1rem;
+}
+
+.ds-search-bar {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 16px;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.ds-search-bar:focus-within {
+  box-shadow: 0 8px 24px rgba(133, 57, 83, 0.08);
+  border-color: rgba(133, 57, 83, 0.2);
+  transform: translateY(-1px);
+}
+
+.ds-search-icon {
+  color: #94a3b8;
+  font-size: 1.1rem;
+  margin-right: 12px;
+}
+
+.ds-search-bar:focus-within .ds-search-icon {
+  color: var(--rose);
+}
+
+.ds-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 1rem;
+  color: var(--dark);
+  font-family: inherit;
+  font-weight: 500;
+  width: 100%;
+}
+
+.ds-search-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.ds-search-clear {
+  background: #f1f5f9;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+  margin-left: 10px;
+}
+
+.ds-search-clear:hover {
+  background: #e2e8f0;
+  color: var(--rose);
+}

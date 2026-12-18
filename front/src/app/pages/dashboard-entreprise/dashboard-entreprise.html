@@ -1,0 +1,366 @@
+<div class="ds-root" [class.sidebar-collapsed]="sidebarCollapsed" [class.sidebar-open]="mobileSidebarOpen">
+  <aside class="ec-sidebar">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <div class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image sidebar-shared-logo">
+        </div>
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user" [attr.title]="data?.user?.name || 'Profil'">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="data?.user?.profile_photo_url; else sidebarInitials" [src]="data?.user?.profile_photo_url" alt="avatar" />
+            <ng-template #sidebarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ data?.user?.name || 'Entreprise' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Menu Principal</div>
+        <a routerLink="/entreprise/dashboard" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Vue d'ensemble">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+          <span>Vue d'ensemble</span>
+        </a>
+        <a routerLink="/entreprise/offres" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" [routerLinkActiveOptions]="{exact: true}" title="Gestion des offres">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Gestion des offres</span>
+        </a>
+
+        <a routerLink="/entreprise/candidatures" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Candidatures">
+          <span class="ec-nav-icon"><i class="fa-solid fa-users-viewfinder"></i></span>
+          <span>Candidatures</span>
+        </a>
+        <a routerLink="/entreprise/messages" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Messagerie">
+          <span class="ec-nav-icon"><i class="fa-solid fa-envelope-open-text"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Gestion</div>
+        <a routerLink="/entreprise/profil" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Profil Entreprise">
+          <span class="ec-nav-icon"><i class="fa-solid fa-building"></i></span>
+          <span>Profil Entreprise</span>
+        </a>
+        <a routerLink="/entreprise/parametres" class="ec-nav-item" routerLinkActive="active" (click)="closeMobileSidebar()" title="Paramètres">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gears"></i></span>
+          <span>Parametres</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button class="ec-nav-item ec-nav-logout" type="button" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-power-off"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+
+      <div class="ds-sidebar-upgrade">
+        <i class="fa-solid fa-bolt"></i>
+        <p>Completez votre profil pour attirer plus de candidats.</p>
+        <div class="ds-upgrade-bar">
+          <div class="ds-upgrade-fill" [style.width]="'75%'"></div>
+        </div>
+        <span>75% complete</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <div class="ds-main">
+    <header class="ds-navbar">
+      <button class="ds-burger" (click)="openMobileSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <div class="ds-breadcrumb">
+        <span class="ds-bc-home"><i class="fa-solid fa-house"></i></span>
+        <i class="fa-solid fa-chevron-right ds-bc-sep"></i>
+        <span class="ds-bc-current">Tableau de bord</span>
+      </div>
+      
+      <div class="ds-search">
+        <i class="fa-solid fa-magnifying-glass ds-search-icon"></i>
+        <input type="text" placeholder="Rechercher un candidat, une offre..." class="ds-search-input" [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()" (keydown.enter)="openFirstSearchResult($event)" />
+        
+        <!-- Search Results Dropdown -->
+        <div class="ds-search-results" *ngIf="searchResults.length > 0 || isSearching">
+          <div class="ds-search-loading" *ngIf="isSearching">
+            <i class="fa-solid fa-circle-notch fa-spin"></i> Recherche...
+          </div>
+          
+          <div class="ds-search-empty" *ngIf="!isSearching && searchResults.length === 0 && searchQuery.length >= 2">
+            Aucun résultat pour "{{ searchQuery }}"
+          </div>
+
+          <div class="ds-search-item-result" *ngFor="let result of searchResults" (click)="selectSearchResult(result)">
+            <div class="ds-search-item-icon" [style.background]="result.searchType === 'offre' ? 'rgba(133,57,83,0.1)' : 'rgba(97,45,83,0.1)'">
+              <i class="fa-solid" [class.fa-briefcase]="result.searchType === 'offre'" [class.fa-user]="result.searchType === 'candidature'"></i>
+            </div>
+            <div class="ds-search-item-info">
+              <div class="ds-search-item-title">{{ result.searchType === 'offre' ? result.titre : result.etudiant?.name }}</div>
+              <div class="ds-search-item-sub">
+                <ng-container *ngIf="result.searchType === 'offre'">{{ result.lieu }} · {{ result.type_stage }}</ng-container>
+                <ng-container *ngIf="result.searchType === 'candidature'">Candidat sur : {{ result.offre?.titre }}</ng-container>
+              </div>
+            </div>
+            <div class="ds-search-item-type" [class.type-offre]="result.searchType === 'offre'" [class.type-candidature]="result.searchType === 'candidature'">
+              {{ result.searchType === 'offre' ? 'Offre' : 'Candidat' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-navbar-actions">
+        <app-notification-bell></app-notification-bell>
+
+        <div class="ds-avatar-menu-wrap">
+          <button class="ds-avatar-trigger" type="button" (click)="toggleAvatarMenu()">
+            <div class="ds-avatar-wrap">
+              <div class="ds-nav-avatar">
+                <img *ngIf="data?.user?.profile_photo_url; else topInitials" [src]="data?.user?.profile_photo_url" alt="avatar" />
+                <ng-template #topInitials>{{ getInitials() }}</ng-template>
+              </div>
+              <div class="ds-avatar-online"></div>
+            </div>
+          </button>
+          <div class="ds-avatar-dropdown" [class.open]="avatarMenuOpen">
+            <div class="ds-avatar-dropdown-head">
+              <div class="ds-avatar-dropdown-name">{{ data?.user?.name }}</div>
+              <div class="ds-avatar-dropdown-role">Recruteur</div>
+            </div>
+            <a routerLink="/entreprise/profil" class="ds-avatar-dropdown-item" (click)="avatarMenuOpen = false">
+              <i class="fa-solid fa-circle-user"></i>
+              <span>Mon Profil</span>
+            </a>
+            <a routerLink="/entreprise/parametres" class="ds-avatar-dropdown-item" (click)="avatarMenuOpen = false">
+              <i class="fa-solid fa-gear"></i>
+              <span>Parametres</span>
+            </a>
+            <button class="ds-avatar-dropdown-item ds-avatar-dropdown-item-logout" (click)="logout()">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Deconnexion</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="ds-content">
+      <div class="ds-welcome-row">
+      <div class="ds-welcome ds-anim-1">
+        <div class="ds-welcome-blob ds-blob-1"></div>
+        <div class="ds-welcome-blob ds-blob-2"></div>
+        <div class="ds-welcome-blob ds-blob-3"></div>
+        <div class="ds-welcome-particles">
+          <span class="ds-particle p1"></span>
+          <span class="ds-particle p2"></span>
+          <span class="ds-particle p3"></span>
+          <span class="ds-particle p4"></span>
+          <span class="ds-particle p5"></span>
+          <span class="ds-particle p6"></span>
+        </div>
+        <div class="ds-welcome-content">
+          <div class="ds-welcome-text">
+            <h1 class="ds-welcome-title">Bonjour, <em>{{ data?.user?.name || 'Entreprise' }}</em></h1>
+          <p class="ds-welcome-sub">Voici un aperçu de vos recrutements pour ce {{ today }}.</p>
+        </div>
+       
+      </div>
+      <div class="ds-welcome-img-wrap">
+        <div class="ds-welcome-img-float">
+          <img src="/assets/images/welcome2.png" alt="Bienvenue" class="ds-welcome-img" />
+        </div>
+      </div>
+      </div>
+      <div class="ds-calendar-card ds-anim-1">
+        <div class="ds-cal-header">
+          <button class="ds-cal-nav" type="button" (click)="prevMonth()">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <span class="ds-cal-title">{{ calendarMonth }} {{ calendarYear }}</span>
+          <button class="ds-cal-nav" type="button" (click)="nextMonth()">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+        <div class="ds-cal-grid">
+          <span class="ds-cal-day-name" *ngFor="let d of dayNames">{{ d }}</span>
+          <span
+            *ngFor="let day of calendarDays"
+            [class]="'ds-cal-day' + (!day ? ' ds-cal-empty' : '') + (isToday(day) ? ' ds-cal-today' : '')"
+          >{{ day || '' }}</span>
+        </div>
+      </div>
+      </div>
+
+      <div class="ds-stats-row ds-anim-2">
+        <article class="ds-stat-card">
+          <div class="ds-stat-icon si-rose"><i class="fa-solid fa-briefcase"></i></div>
+          <div>
+            <div class="ds-stat-value">{{ data?.stats?.['mes_offres_total'] || 0 }}</div>
+            <div class="ds-stat-label">Total Offres</div>
+          </div>
+        </article>
+        <article class="ds-stat-card">
+          <div class="ds-stat-icon si-plum"><i class="fa-solid fa-paper-plane"></i></div>
+          <div>
+            <div class="ds-stat-value">{{ data?.stats?.['candidatures_recues_total'] || 0 }}</div>
+            <div class="ds-stat-label">Candidatures</div>
+          </div>
+        </article>
+        <article class="ds-stat-card">
+          <div class="ds-stat-icon si-gold"><i class="fa-solid fa-user-clock"></i></div>
+          <div>
+            <div class="ds-stat-value">{{ data?.stats?.['candidatures_recues_en_attente_total'] || 0 }}</div>
+            <div class="ds-stat-label">En attente</div>
+          </div>
+        </article>
+        <article class="ds-stat-card">
+          <div class="ds-stat-icon si-green"><i class="fa-solid fa-circle-check"></i></div>
+          <div>
+            <div class="ds-stat-value">{{ data?.stats?.['taux_reponse'] || 0 }}%</div>
+            <div class="ds-stat-label">Taux reponse</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Full Width Chart -->
+      <div class="ds-full-width-chart ds-anim-3" style="margin-bottom: 1.5rem;">
+        <article class="ds-card ds-premium-stats">
+          <div class="ds-card-header">
+            <h2 class="ds-card-title"><i class="fa-solid fa-chart-line" style="color: var(--plum);"></i> Évolution des Performances</h2>
+          </div>
+          <div class="ds-chart-container" style="position: relative; height: 350px; padding: 1rem 1.5rem 0;">
+            <canvas #statsChart style="display: block; width: 100%; height: 100%;"></canvas>
+          </div>
+          <div class="ds-chart-legend" style="display: flex; gap: 2rem; justify-content: center; padding: 1rem; flex-wrap: wrap;">
+            <div class="ds-cl-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600; color: #475569;">
+              <span class="ds-cl-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #64748b; box-shadow: 0 2px 4px rgba(100,116,139,0.3);"></span> Offres fermées ({{ data?.stats?.['offres_fermees_count'] || 0 }})
+            </div>
+            <div class="ds-cl-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600; color: #475569;">
+              <span class="ds-cl-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #853953; box-shadow: 0 2px 4px rgba(133,57,83,0.3);"></span> Entretiens ({{ data?.stats?.['entretiens_prevus_count'] || 0 }})
+            </div>
+            <div class="ds-cl-item" style="display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600; color: #475569;">
+              <span class="ds-cl-dot" style="width: 12px; height: 12px; border-radius: 50%; background: #612D53; box-shadow: 0 2px 4px rgba(97,45,83,0.3);"></span> Temps de rép. ({{ data?.stats?.['temps_reponse_moyen'] || 0 }} j)
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="ds-activity-grid">
+        <section class="ds-anim-4">
+          <article class="ds-card ds-main-card">
+            <div class="ds-card-header">
+              <h2 class="ds-card-title"><i class="fa-solid fa-clock-rotate-left"></i> Candidatures Recentes</h2>
+              <a routerLink="/entreprise/candidatures" class="ds-card-link">Voir tout <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="ds-table-container">
+              <table class="ds-table">
+                <thead>
+                  <tr>
+                    <th>Candidat</th>
+                    <th>Offre</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let cand of data?.recent_candidatures || []">
+                    <td>
+                      <div class="ds-user-cell">
+                        <div class="ds-user-avatar">{{ cand.user_name.charAt(0) }}</div>
+                        <strong>{{ cand.user_name }}</strong>
+                      </div>
+                    </td>
+                    <td>{{ cand.offre_titre }}</td>
+                    <td>{{ cand.created_at | date:'shortDate' }}</td>
+                    <td>
+                      <div class="ds-status-container">
+                        <span class="ds-status-pill" [ngClass]="cand.status">
+                          <i class="fa-solid" [ngClass]="{
+                            'fa-circle-check': cand.status === 'acceptee',
+                            'fa-hourglass-half': cand.status === 'en_attente',
+                            'fa-circle-xmark': cand.status === 'refusee',
+                            'fa-bullhorn': cand.status === 'publiee'
+                          }"></i>
+                          <span>{{ cand.status.replace('_', ' ') }}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div style="display: flex; gap: 6px;">
+                        <button class="ds-btn-icon" [routerLink]="['/entreprise/candidatures', cand.id, 'profil']" title="Voir le profil">
+                          <i class="fa-solid fa-eye"></i>
+                        </button>
+                        <button class="ds-btn-icon" [routerLink]="['/entreprise/messages']" title="Envoyer un message">
+                          <i class="fa-regular fa-comment-dots"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr *ngIf="(data?.recent_candidatures?.length || 0) === 0">
+                    <td colspan="5" class="ds-td-empty">Aucune candidature recente.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <aside class="ds-side-cards ds-anim-4">
+          <article class="ds-card">
+            <div class="ds-card-header">
+              <h2 class="ds-card-title"><i class="fa-solid fa-bolt"></i> Actions rapides</h2>
+            </div>
+            <div class="ds-actions-stack">
+              <a routerLink="/entreprise/offres/creer" class="primary-btn-unified" style="width: 100%;">
+                <i class="fa-solid fa-plus"></i> Publier une offre
+              </a>
+              <a routerLink="/entreprise/messages" class="ghost-btn-unified" style="width: 100%;">
+                <i class="fa-regular fa-comment-dots"></i> Messagerie
+              </a>
+            </div>
+          </article>
+
+          <article class="ds-card ds-rating-card ds-anim-5">
+            <div class="ds-card-header">
+              <h2 class="ds-card-title"><i class="fa-solid fa-star" style="color: #f59e0b;"></i> Note globale</h2>
+              <span class="ds-card-badge-premium">Public</span>
+            </div>
+            <div class="ds-rating-summary">
+              <div class="ds-rating-visual">
+                <div class="ds-rating-circle">
+                  <span class="ds-rating-value">{{ getEntrepriseRatingValue().toFixed(1) }}</span>
+                  <span class="ds-rating-max">/5</span>
+                </div>
+                <div class="ds-rating-stars-premium">
+                  <i
+                    *ngFor="let star of getEntrepriseRatingStars()"
+                    class="fa-solid"
+                    [class.fa-star]="star !== 'half'"
+                    [class.fa-star-half-stroke]="star === 'half'"
+                    [class.filled]="star !== 'empty'"
+                  ></i>
+                </div>
+              </div>
+              <p class="ds-rating-sub">Basé sur les derniers avis étudiants</p>
+              <a routerLink="/notifications" [queryParams]="{filter: 'positive'}" class="ds-rating-btn">
+                <span>Consulter les avis</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+
+

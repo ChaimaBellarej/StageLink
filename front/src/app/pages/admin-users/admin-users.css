@@ -1,0 +1,35 @@
+/* Shared styles for admin-users, admin-offres, admin-candidatures */
+.adm-role-select {
+  background: var(--adm-input-bg);
+  border: 1px solid var(--adm-input-border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: var(--adm-font);
+  color: var(--adm-text);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.adm-role-select:focus { border-color: rgba(190,24,93,0.4); }
+.adm-role-select option {
+  background: #ffffff;
+  color: var(--adm-text);
+}
+
+.adm-empty {
+  text-align: center;
+  color: var(--adm-text-subtle);
+  padding: 40px !important;
+  font-size: 14px;
+}
+
+.adm-table-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 4px 0;
+  font-size: 12px;
+  color: var(--adm-text-subtle);
+  border-top: 1px solid var(--adm-border);
+  margin-top: 8px;
+}

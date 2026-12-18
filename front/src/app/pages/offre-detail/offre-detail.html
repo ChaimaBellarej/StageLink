@@ -1,0 +1,554 @@
+<!-- offre-detail.html -->
+<div class="od-root" [class.sidebar-collapsed]="sidebarCollapsed">
+
+  <!-- ════════════════════════════
+       SIDEBAR
+  ════════════════════════════ -->
+  <aside class="od-sidebar">
+    <div class="od-sidebar-inner">
+
+      <div class="od-sidebar-top">
+        <div class="od-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="od-logo-image sidebar-shared-logo">
+        </div>
+        <button class="od-collapse-btn" type="button" (click)="toggleSidebar()" title="Réduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="od-user" [attr.title]="currentUserName || 'Profil'">
+        <div class="od-avatar-wrap">
+          <div class="od-avatar">
+            <img *ngIf="profilePhotoUrl; else sbInit" [src]="profilePhotoUrl" alt="avatar"/>
+            <ng-template #sbInit>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="od-avatar-online"></div>
+        </div>
+        <div class="od-user-info">
+          <strong>{{ currentUserName }}</strong>
+          <small>{{ role === 'etudiant' ? 'Étudiant' : role === 'entreprise' ? 'Entreprise' : 'Admin' }}</small>
+        </div>
+      </div>
+
+      <nav class="od-nav">
+        <div class="od-nav-label">Principal</div>
+        <button type="button" class="od-nav-item" (click)="goToDashboard()" title="Dashboard">
+          <span class="od-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </button>
+        <a [routerLink]="role === 'etudiant' ? '/etudiant/profil' : '/'" class="od-nav-item" title="Mon profil">
+          <span class="od-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/offres" class="od-nav-item active" title="Offres de stage">
+          <span class="od-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="od-nav-item" *ngIf="role === 'etudiant'" title="Mes candidatures">
+          <span class="od-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+
+        <div class="od-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="od-nav-item" *ngIf="role === 'etudiant'" title="Skill Gap">
+          <span class="od-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="od-nav-item" *ngIf="role === 'etudiant'" title="Badges">
+          <span class="od-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+
+        <div class="od-nav-label">Compte</div>
+        <button type="button" class="od-nav-item od-nav-logout" (click)="logout()" title="Déconnexion">
+          <span class="od-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Déconnexion</span>
+        </button>
+      </nav>
+
+    </div>
+  </aside>
+
+  <!-- ════════════════════════════
+       MAIN
+  ════════════════════════════ -->
+  <main class="od-main">
+
+    <app-student-topbar
+      parentLabel="Offres de stage"
+      currentLabel="Detail de l'offre"
+      [profileName]="currentUserName"
+      [profilePhotoUrl]="profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+      <button studentTopbarActions class="od-back-btn" (click)="goBack()">
+        <i class="fa-solid fa-arrow-left"></i>
+        Retour a la liste
+      </button>
+    </app-student-topbar>
+
+    <div class="od-content">
+
+      <!-- ── Loading ── -->
+      <div class="od-state od-state-loading od-anim-1" *ngIf="loading">
+        <div class="od-state-icon"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+        <span>Chargement de l'offre…</span>
+      </div>
+
+      <!-- ── Error ── -->
+      <div class="od-state od-state-error od-anim-1" *ngIf="error && !loading && !offre">
+        <div class="od-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <strong>Impossible de charger cette offre</strong>
+          <span>{{ error }}</span>
+        </div>
+        <button class="od-state-back" (click)="goBack()">
+          <i class="fa-solid fa-arrow-left"></i> Retour
+        </button>
+      </div>
+
+      <ng-container *ngIf="!loading && offre">
+
+        <!-- ════ HERO ════ -->
+        <div class="od-hero od-anim-1">
+          <div class="od-hero-grid"></div>
+          <div class="od-hero-orb od-orb-1"></div>
+          <div class="od-hero-orb od-orb-2"></div>
+          <div class="od-hero-orb od-orb-3"></div>
+
+          <div class="od-hero-inner">
+
+            <!-- Company + type -->
+            <div class="od-hero-top-row">
+              <a [routerLink]="role === 'etudiant' && offre!.entreprise?.id ? ['/etudiant/entreprises', offre!.entreprise!.id] : null" 
+                 class="od-company-logo" 
+                 [style.background]="getCompanyColor()"
+                 [class.clickable]="role === 'etudiant'">
+                {{ getCompanyInitial() }}
+              </a>
+              <div class="od-company-info">
+                <a [routerLink]="role === 'etudiant' && offre!.entreprise?.id ? ['/etudiant/entreprises', offre!.entreprise!.id] : null" 
+                   class="od-company-name"
+                   [class.clickable]="role === 'etudiant'">
+                  {{ offre!.entreprise?.name ?? 'Entreprise' }}
+                </a>
+                <span class="od-company-email" *ngIf="offre!.entreprise?.email">
+                  <i class="fa-solid fa-envelope"></i>
+                  {{ offre!.entreprise!.email }}
+                </span>
+              </div>
+              <div class="od-type-chip" [class]="'tc-' + getTypeClass(offre!.type_stage)">
+                {{ offre!.type_stage || 'Stage' }}
+              </div>
+            </div>
+
+            <!-- Title -->
+            <h1 class="od-hero-title">{{ offre!.titre }}</h1>
+
+            <!-- Pills row -->
+            <div class="od-pills">
+              <span class="od-pill" *ngIf="offre!.lieu">
+                <i class="fa-solid fa-location-dot"></i>
+                {{ offre!.lieu }}
+              </span>
+              <span class="od-pill od-pill-deadline"
+                    [class.od-pill-expired]="isExpired()"
+                    *ngIf="offre!.date_limite">
+                <i class="fa-regular fa-calendar"></i>
+                {{ offre!.date_limite | date:'dd MMMM yyyy' }}
+              </span>
+              <span class="od-pill od-pill-salary" *ngIf="offre!.remuneration">
+                <i class="fa-solid fa-money-bill-wave"></i>
+                {{ offre!.remuneration }} DT/mois
+              </span>
+              <span class="od-pill od-pill-free" *ngIf="!offre!.remuneration">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+                Non rémunéré
+              </span>
+              <span class="od-pill od-pill-timer" [class.od-pill-expired]="isExpired()">
+                <i class="fa-regular fa-clock"></i>
+                {{ getDaysRemaining() }}
+              </span>
+            </div>
+
+            <!-- Applied badge overlay -->
+            <div class="od-hero-applied" *ngIf="hasApplied">
+              <i class="fa-solid fa-circle-check"></i>
+              Vous avez déjà postulé à cette offre
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ════ MAIN GRID ════ -->
+        <div class="od-grid">
+
+          <!-- ── LEFT column ── -->
+          <div class="od-left">
+
+            <!-- Description -->
+            <section class="od-card od-anim-2">
+              <div class="od-card-head">
+                <div class="od-card-head-icon">
+                  <i class="fa-solid fa-align-left"></i>
+                </div>
+                <div>
+                  <span class="od-kicker">Description</span>
+                  <h2 class="od-card-title">Description du poste</h2>
+                </div>
+              </div>
+              <div class="od-description">{{ offre!.description }}</div>
+            </section>
+
+            <!-- Compétences -->
+            <section class="od-card od-anim-3"
+                     *ngIf="getRequiredSkillNames().length > 0">
+              <div class="od-card-head">
+                <div class="od-card-head-icon od-head-plum">
+                  <i class="fa-solid fa-tags"></i>
+                </div>
+                <div>
+                  <span class="od-kicker">Prérequis</span>
+                  <h2 class="od-card-title">Compétences recherchées</h2>
+                </div>
+              </div>
+              <div class="od-skills-wrap">
+                <span class="od-skill" *ngFor="let s of getRequiredSkillNames()" [class.od-skill-missing]="isSkillMissing(s)">{{ s }}</span>
+              </div>
+            </section>
+
+            <!-- Offre details (mobile bottom position) -->
+            <section class="od-card od-card-info-mobile od-anim-4">
+              <div class="od-card-head">
+                <div class="od-card-head-icon od-head-rose">
+                  <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <div>
+                  <span class="od-kicker">Informations</span>
+                  <h2 class="od-card-title">Détails de l'offre</h2>
+                </div>
+              </div>
+              <div class="od-info-rows">
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-briefcase"></i> Type
+                  </span>
+                  <span class="od-info-val">{{ offre!.type_stage || '—' }}</span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-location-dot"></i> Lieu
+                  </span>
+                  <span class="od-info-val">{{ offre!.lieu || '—' }}</span>
+                </div>
+                <div class="od-info-row" *ngIf="offre!.remuneration">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-money-bill-wave"></i> Rémunération
+                  </span>
+                  <span class="od-info-val od-val-green">{{ offre!.remuneration }} DT/mois</span>
+                </div>
+                <div class="od-info-row" *ngIf="offre!.date_limite">
+                  <span class="od-info-label">
+                    <i class="fa-regular fa-calendar-xmark"></i> Date limite
+                  </span>
+                  <span class="od-info-val" [class.od-val-expired]="isExpired()">
+                    {{ offre!.date_limite | date:'dd/MM/yyyy' }}
+                  </span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-regular fa-clock"></i> Délai
+                  </span>
+                  <span class="od-info-val" [class.od-val-expired]="isExpired()">
+                    {{ getDaysRemaining() }}
+                  </span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-circle-dot"></i> Statut
+                  </span>
+                  <span class="od-statut" [class]="'st-' + offre!.statut">
+                    <i class="fa-solid fa-circle od-statut-dot"></i>
+                    {{ offre!.statut === 'publiee' ? 'Publiée' : offre!.statut === 'fermee' ? 'Fermée' : 'Brouillon' }}
+                  </span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-regular fa-calendar-plus"></i> Publiée le
+                  </span>
+                  <span class="od-info-val">{{ offre!.created_at | date:'dd/MM/yyyy' }}</span>
+                </div>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- ── RIGHT column ── -->
+          <div class="od-right">
+
+            <!-- CTA card -->
+            <div class="od-cta-card od-anim-2" *ngIf="role === 'etudiant'">
+
+              <div class="od-match-box" *ngIf="offre!.matching_score !== null && offre!.matching_score !== undefined">
+                <div class="od-match-box-top">
+                  <div>
+                    <span class="od-match-kicker">Matching intelligent</span>
+                    <strong class="od-match-score">{{ offre!.matching_score }}%</strong>
+                  </div>
+                  <span class="od-match-badge" [ngClass]="getMatchingClass(offre!.matching_score)">
+                    {{ offre!.matching_label || 'Analyse' }}
+                  </span>
+                </div>
+                <div class="od-match-progress">
+                  <span class="od-match-progress-fill" [ngClass]="getMatchingClass(offre!.matching_score)" [style.width.%]="offre!.matching_score"></span>
+                </div>
+                <p class="od-match-summary">{{ offre!.matching_summary || 'Ce score compare votre profil et les competences demandees.' }}</p>
+              </div>
+
+              <!-- Success -->
+              <div class="od-cta-flash od-flash-success" *ngIf="success">
+                <i class="fa-solid fa-circle-check"></i>
+                {{ success }}
+              </div>
+              <!-- Error -->
+              <div class="od-cta-flash od-flash-error" *ngIf="error && !loading">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {{ error }}
+              </div>
+
+              <!-- Expiry warning -->
+              <div class="od-cta-flash od-flash-warn" *ngIf="isExpired() && !hasApplied">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Cette offre a expiré le {{ offre!.date_limite | date:'dd/MM/yyyy' }}.
+              </div>
+
+              <!-- Apply button -->
+              <button class="od-apply-btn"
+                      [class.od-apply-done]="hasApplied"
+                      [class.od-apply-expired]="isExpired() && !hasApplied"
+                      [disabled]="hasApplied || submitting || isExpired()"
+                      (click)="openApplyModal()">
+
+                <ng-container *ngIf="submitting">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i>
+                  Envoi en cours…
+                </ng-container>
+                <ng-container *ngIf="!submitting && hasApplied">
+                  <i class="fa-solid fa-circle-check"></i>
+                  Candidature envoyée
+                </ng-container>
+                <ng-container *ngIf="!submitting && !hasApplied && isExpired()">
+                  <i class="fa-solid fa-ban"></i>
+                  Offre expirée
+                </ng-container>
+                <ng-container *ngIf="!submitting && !hasApplied && !isExpired()">
+                  <i class="fa-solid fa-paper-plane"></i>
+                  Postuler maintenant
+                </ng-container>
+
+                <div class="od-btn-shine"></div>
+              </button>
+
+              <p class="od-cta-note" *ngIf="!hasApplied && !isExpired()">
+                <i class="fa-solid fa-shield-halved"></i>
+                Votre CV et profil seront transmis à l'entreprise.
+              </p>
+              <p class="od-cta-note od-note-done" *ngIf="hasApplied">
+                <i class="fa-solid fa-check"></i>
+                Candidature déjà envoyée. Suivez-la dans votre espace.
+              </p>
+
+              <!-- Candidatures link -->
+              <a routerLink="/etudiant/candidatures" class="od-cta-link" *ngIf="hasApplied">
+                <i class="fa-solid fa-paper-plane"></i>
+                Voir mes candidatures
+                <i class="fa-solid fa-arrow-right od-arrow"></i>
+              </a>
+            </div>
+
+            <!-- Info card (desktop right) -->
+            <div class="od-info-card od-anim-2">
+              <div class="od-info-card-head">
+                <i class="fa-solid fa-circle-info"></i>
+                Détails de l'offre
+              </div>
+              <div class="od-info-rows">
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-briefcase"></i> Type
+                  </span>
+                  <span class="od-info-val">{{ offre!.type_stage || '—' }}</span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-location-dot"></i> Lieu
+                  </span>
+                  <span class="od-info-val">{{ offre!.lieu || '—' }}</span>
+                </div>
+                <div class="od-info-row" *ngIf="offre!.remuneration">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-money-bill-wave"></i> Rémunération
+                  </span>
+                  <span class="od-info-val od-val-green">{{ offre!.remuneration }} DT/mois</span>
+                </div>
+                <div class="od-info-row" *ngIf="!offre!.remuneration">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-money-bill-wave"></i> Rémunération
+                  </span>
+                  <span class="od-info-val od-val-muted">Non rémunéré</span>
+                </div>
+                <div class="od-info-row" *ngIf="offre!.date_limite">
+                  <span class="od-info-label">
+                    <i class="fa-regular fa-calendar-xmark"></i> Date limite
+                  </span>
+                  <span class="od-info-val" [class.od-val-expired]="isExpired()">
+                    {{ offre!.date_limite | date:'dd/MM/yyyy' }}
+                  </span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-regular fa-clock"></i> Délai restant
+                  </span>
+                  <span class="od-info-val" [class.od-val-expired]="isExpired()">
+                    {{ getDaysRemaining() }}
+                  </span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-solid fa-circle-dot"></i> Statut
+                  </span>
+                  <span class="od-statut" [class]="'st-' + offre!.statut">
+                    <i class="fa-solid fa-circle od-statut-dot"></i>
+                    {{ offre!.statut === 'publiee' ? 'Publiée' : offre!.statut === 'fermee' ? 'Fermée' : 'Brouillon' }}
+                  </span>
+                </div>
+                <div class="od-info-row">
+                  <span class="od-info-label">
+                    <i class="fa-regular fa-calendar-plus"></i> Publiée le
+                  </span>
+                  <span class="od-info-val">{{ offre!.created_at | date:'dd/MM/yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Back link -->
+            <a routerLink="/offres" class="od-back-link od-anim-3">
+              <i class="fa-solid fa-arrow-left"></i>
+              Toutes les offres
+            </a>
+
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════
+       APPLY MODAL
+  ════════════════════════════ -->
+
+  <!-- Skill Gap Modal -->
+  <div class="od-modal-overlay" *ngIf="showSkillGapModal">
+    <div class="od-modal">
+      <div class="od-modal-icon sg-icon-danger">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="od-modal-title">Compétences manquantes détectées</h3>
+      <p class="od-modal-desc">
+        Il vous manque certaines compétences clés pour cette offre. Vos chances d'être retenu pourraient être plus faibles.
+      </p>
+      
+      <ul class="od-modal-skills" *ngIf="offre?.missing_skills">
+        <li *ngFor="let skill of offre!.missing_skills">
+          <i class="fa-solid fa-xmark"></i> {{ skill }}
+        </li>
+      </ul>
+
+      <div class="od-modal-foot" style="margin-top: 1.5rem;">
+        <button class="od-btn-cancel" (click)="closeSkillGapModal()">Annuler</button>
+        <button class="od-btn-submit" style="background: #ef4444;" (click)="proceedToApplyModal()">
+          Postuler quand même
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Modal -->
+  <div class="od-modal-overlay" *ngIf="showApplyModal" (click)="closeApplyModal()">
+    <div class="od-modal od-anim-up" (click)="$event.stopPropagation()">
+      <div class="od-modal-head">
+        <h2 class="od-modal-title">Postuler à l'offre</h2>
+        <button class="od-modal-close" (click)="closeApplyModal()"><i class="fa-solid fa-times"></i></button>
+      </div>
+      <div class="od-modal-body" *ngIf="!applySuccess">
+        <p class="od-modal-desc">
+          Rédigez une <strong>lettre de motivation</strong> convaincante pour accompagner votre <strong>CV</strong>. 
+          <span class="od-mandatory-note">(Obligatoire)</span>
+        </p>
+
+        <div class="od-ai-box">
+          <div class="od-ai-stars">
+            <i class="fa-solid fa-sparkle od-sparkle" style="top: 10%; left: 10%;"></i>
+            <i class="fa-solid fa-sparkle od-sparkle" style="top: 50%; right: 10%; animation-delay: 1s;"></i>
+            <i class="fa-solid fa-sparkle od-sparkle" style="bottom: 20%; left: 30%; animation-delay: 2s;"></i>
+          </div>
+          
+          <button class="od-ai-btn" [disabled]="generatingAiLetter" (click)="generateAiLetter()">
+            <i class="fa-solid fa-wand-magic-sparkles" [class.fa-spin]="generatingAiLetter"></i>
+            {{ generatingAiLetter ? 'Magie en cours...' : 'Générer avec l\'IA' }}
+          </button>
+
+          <!-- AI Magic Phases -->
+          <div class="od-ai-phases" *ngIf="generatingAiLetter">
+            <div class="od-ai-phase" *ngFor="let phase of aiPhases; let i = index" 
+                 [class.active]="i === currentPhaseIndex">
+              <i class="fa-solid" [class]="phase.icon"></i>
+              <span>{{ phase.label }}</span>
+            </div>
+          </div>
+          
+          <span class="od-ai-tip" *ngIf="!generatingAiLetter">L'IA analysera l'offre de {{ offre!.entreprise?.name }} et votre profil pour rédiger une lettre parfaite.</span>
+        </div>
+
+        <div class="od-form-group">
+          <div class="od-magic-textarea" [class.generating]="generatingAiLetter">
+            <textarea
+              class="od-textarea"
+              [class.od-textarea-invalid]="motivationLetter && motivationLetter.length < 50"
+              placeholder="Votre lettre apparaîtra ici..."
+              [(ngModel)]="motivationLetter"
+              rows="12"
+            ></textarea>
+          </div>
+          <div class="od-textarea-footer">
+            <span class="od-char-count" [class.od-count-ok]="motivationLetter && motivationLetter.length >= 50">
+              <i class="fa-solid" [class.fa-circle-check]="motivationLetter && motivationLetter.length >= 50" [class.fa-circle-xmark]="!motivationLetter || motivationLetter.length < 50"></i>
+              {{ motivationLetter ? motivationLetter.length : 0 }} / 50 caractères minimum
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div class="od-modal-body od-modal-success-state" *ngIf="applySuccess">
+        <div class="od-success-anim">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3>Candidature validée !</h3>
+        <p>Votre candidature a été envoyée avec succès à {{ offre!.entreprise?.name }}.</p>
+      </div>
+
+      <div class="od-modal-foot" *ngIf="!applySuccess">
+        <button class="od-btn-cancel" (click)="closeApplyModal()">Annuler</button>
+        <button class="od-btn-submit" 
+                [disabled]="submitting || !motivationLetter || motivationLetter.length < 50" 
+                (click)="apply()">
+          <i class="fa-solid fa-paper-plane" *ngIf="!submitting"></i>
+          <i class="fa-solid fa-circle-notch fa-spin" *ngIf="submitting"></i>
+          {{ submitting ? 'Envoi...' : 'Confirmer ma candidature' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

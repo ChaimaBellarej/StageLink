@@ -1,0 +1,127 @@
+<div class="adm-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="adm-main">
+    <div class="adm-header">
+      <div>
+        <h1 class="adm-header-title">Offres de stage</h1>
+        <p class="adm-header-sub">Modérez et gérez toutes les offres publiées sur la plateforme</p>
+      </div>
+    </div>
+
+    <div class="adm-body adm-body--list">
+      <div class="adm-alert adm-alert--success" *ngIf="info">{{ info }}</div>
+      <div class="adm-alert adm-alert--error"   *ngIf="error">{{ error }}</div>
+
+      <div class="adm-card adm-card--list">
+        <div class="adm-toolbar">
+          <div class="adm-search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" [(ngModel)]="searchTerm" placeholder="Rechercher par titre, entreprise, lieu…">
+          </div>
+          <select class="adm-select" [(ngModel)]="filterStatut">
+            <option value="">Tous les statuts</option>
+            <option value="publiee">Publiée</option>
+            <option value="brouillon">Brouillon</option>
+            <option value="fermee">Fermée</option>
+          </select>
+          <button class="adm-btn adm-btn--ghost" (click)="loadOffres()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Actualiser
+          </button>
+        </div>
+
+        <div class="adm-spinner" *ngIf="loading"></div>
+
+        <div class="adm-table-wrap adm-table-wrap--fill" *ngIf="!loading">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Entreprise</th>
+                <th>Lieu</th>
+                <th>Statut</th>
+                <th>Date limite</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let offre of filteredOffres">
+                <td><strong>{{ offre.titre }}</strong></td>
+                <td>{{ offre.entreprise?.name ?? '—' }}</td>
+                <td>{{ offre.lieu ?? '—' }}</td>
+                <td>
+                  <span class="adm-badge"
+                    [class.adm-badge--green]="offre.statut === 'publiee'"
+                    [class.adm-badge--yellow]="offre.statut === 'brouillon'"
+                    [class.adm-badge--red]="offre.statut === 'fermee'">
+                    {{ offre.statut }}
+                  </span>
+                </td>
+                <td>{{ offre.date_limite ? (offre.date_limite | date:'dd/MM/yyyy') : '—' }}</td>
+                <td>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <select class="adm-select adm-btn--sm" style="padding:5px 10px;font-size:12px;border-radius:7px;"
+                      [ngModel]="offre.statut" (ngModelChange)="updateStatut(offre, $event)">
+                      <option value="publiee">Publiée</option>
+                      <option value="brouillon">Brouillon</option>
+                      <option value="fermee">Fermée</option>
+                    </select>
+                    <button class="adm-btn adm-btn--danger adm-btn--sm" type="button" (click)="openDeleteModal(offre)">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="filteredOffres.length === 0">
+                <td colspan="6" class="adm-empty">Aucune offre trouvée.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="adm-table-footer" *ngIf="!loading">
+          <span>{{ filteredOffres.length }} offre(s) affichée(s)</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="adm-delete-overlay" [class.open]="deleteModal.open" (click)="closeDeleteModal()">
+  <div class="adm-delete-modal" [class.open]="deleteModal.open" (click)="$event.stopPropagation()">
+    <div class="adm-delete-icon">
+      <i class="fa-solid fa-trash"></i>
+    </div>
+
+    <h3 class="adm-delete-title">Supprimer l'offre ?</h3>
+    <p class="adm-delete-desc">
+      Vous etes sur le point de supprimer
+      <strong>{{ deleteModal.offre?.titre ?? 'cette offre' }}</strong>.
+      <br />Cette action est <span class="adm-delete-warn">irreversible</span>.
+    </p>
+
+    <div class="adm-delete-actions">
+      <button class="adm-delete-cancel" type="button" (click)="closeDeleteModal()">
+        <i class="fa-solid fa-xmark"></i>
+        Annuler
+      </button>
+      <button class="adm-delete-confirm" type="button" (click)="confirmDeleteOffre()" [disabled]="deleteModal.loading">
+        <span *ngIf="!deleteModal.loading">
+          <i class="fa-solid fa-trash"></i>
+          Supprimer
+        </span>
+        <span *ngIf="deleteModal.loading">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          Suppression...
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

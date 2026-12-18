@@ -1,0 +1,127 @@
+<div class="adm-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="adm-main">
+    <div class="adm-header">
+      <div>
+        <h1 class="adm-header-title">Candidatures</h1>
+        <p class="adm-header-sub">Supervision de toutes les candidatures déposées sur StageLink</p>
+      </div>
+    </div>
+
+    <div class="adm-body adm-body--list">
+      <div class="adm-alert adm-alert--success" *ngIf="info">{{ info }}</div>
+      <div class="adm-alert adm-alert--error" *ngIf="error">{{ error }}</div>
+
+      <div class="adm-card adm-card--list">
+        <div class="adm-toolbar">
+          <div class="adm-search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" [(ngModel)]="searchTerm" placeholder="Rechercher étudiant, offre, entreprise…">
+          </div>
+          <select class="adm-select" [(ngModel)]="filterStatut">
+            <option value="">Tous les statuts</option>
+            <option value="en_attente">En attente</option>
+            <option value="acceptee">Acceptée</option>
+            <option value="refusee">Refusée</option>
+          </select>
+          <button class="adm-btn adm-btn--ghost" (click)="loadCandidatures()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Actualiser
+          </button>
+        </div>
+
+        <div class="adm-spinner" *ngIf="loading"></div>
+
+        <div class="adm-table-wrap adm-table-wrap--fill" *ngIf="!loading">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Étudiant</th>
+                <th>Offre</th>
+                <th>Entreprise</th>
+                <th>Statut</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of filteredCandidatures">
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="adm-initials">{{ c.etudiant?.name?.charAt(0) ?? '?' }}</div>
+                    <strong>{{ c.etudiant?.name ?? '—' }}</strong>
+                  </div>
+                </td>
+                <td>{{ c.offre?.titre ?? '—' }}</td>
+                <td>{{ c.offre?.entreprise?.name ?? '—' }}</td>
+                <td>
+                  <span class="adm-badge"
+                    [class.adm-badge--yellow]="c.statut === 'en_attente'"
+                    [class.adm-badge--green]="c.statut === 'acceptee'"
+                    [class.adm-badge--red]="c.statut === 'refusee'">
+                    {{ c.statut | titlecase }}
+                  </span>
+                </td>
+                <td>{{ c.created_at | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <button class="adm-btn adm-btn--danger adm-btn--sm" type="button" (click)="openDeleteModal(c)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+                    </svg>
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="filteredCandidatures.length === 0">
+                <td colspan="6" class="adm-empty">Aucune candidature trouvée.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="adm-table-footer" *ngIf="!loading">
+          <span>{{ filteredCandidatures.length }} candidature(s) affichée(s)</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="adm-delete-overlay" [class.open]="deleteModal.open" (click)="closeDeleteModal()">
+  <div class="adm-delete-modal" [class.open]="deleteModal.open" (click)="$event.stopPropagation()">
+    <div class="adm-delete-icon">
+      <i class="fa-solid fa-trash"></i>
+    </div>
+
+    <h3 class="adm-delete-title">Supprimer la candidature ?</h3>
+    <p class="adm-delete-desc">
+      Vous etes sur le point de supprimer la candidature de
+      <strong>{{ deleteModal.candidature?.etudiant?.name ?? 'cet etudiant' }}</strong>
+      pour
+      <strong>{{ deleteModal.candidature?.offre?.titre ?? 'cette offre' }}</strong>.
+      <br />Cette action est <span class="adm-delete-warn">irreversible</span>.
+    </p>
+
+    <div class="adm-delete-actions">
+      <button class="adm-delete-cancel" type="button" (click)="closeDeleteModal()">
+        <i class="fa-solid fa-xmark"></i>
+        Annuler
+      </button>
+      <button class="adm-delete-confirm" type="button" (click)="confirmDeleteCandidature()" [disabled]="deleteModal.loading">
+        <span *ngIf="!deleteModal.loading">
+          <i class="fa-solid fa-trash"></i>
+          Supprimer
+        </span>
+        <span *ngIf="deleteModal.loading">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          Suppression...
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

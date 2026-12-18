@@ -1,0 +1,196 @@
+<div class="ds-root" [class.sidebar-collapsed]="sidebarCollapsed" [class.sidebar-open]="mobileSidebarOpen">
+  <aside class="ec-sidebar">
+    <div class="ec-sidebar-inner">
+      <div class="ec-sidebar-top">
+        <a routerLink="/" class="ec-logo">
+          <img src="/assets/images/white.png" alt="StageLink" class="ec-logo-image-student">
+        </a>
+
+        <button class="ec-collapse-btn" type="button" (click)="toggleSidebar()" title="Reduire">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <div class="ep-user">
+        <div class="ep-avatar-wrap">
+          <div class="ep-avatar">
+            <img *ngIf="student.profilePhotoUrl; else sidebarInitials" [src]="student.profilePhotoUrl" alt="avatar" />
+            <ng-template #sidebarInitials>{{ getInitials() }}</ng-template>
+          </div>
+          <div class="ep-avatar-online"></div>
+        </div>
+        <div class="ep-user-info">
+          <strong>{{ student.name || 'Etudiant' }}</strong>
+        </div>
+      </div>
+
+      <nav class="ec-nav">
+        <div class="ec-nav-label">Principal</div>
+        <a routerLink="/etudiant/dashboard" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-gauge-high"></i></span>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/etudiant/profil" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-user-circle"></i></span>
+          <span>Mon profil</span>
+        </a>
+        <a routerLink="/etudiant/cv" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-file-lines"></i></span>
+          <span>Mon CV</span>
+        </a>
+        <a routerLink="/offres" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-briefcase"></i></span>
+          <span>Offres de stage</span>
+        </a>
+        <a routerLink="/etudiant/candidatures" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-paper-plane"></i></span>
+          <span>Mes candidatures</span>
+        </a>
+        <a routerLink="/etudiant/messages" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-comments"></i></span>
+          <span>Messagerie</span>
+          <span class="ec-nav-count" *ngIf="unreadMessages.count() > 0">{{ unreadMessages.count() }}</span>
+        </a>
+
+        <div class="ec-nav-label">Outils</div>
+        <a routerLink="/etudiant/skill-gap" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+          <span>Skill Gap</span>
+        </a>
+        <a routerLink="/etudiant/badges" class="ec-nav-item" (click)="closeMobileSidebar()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-trophy"></i></span>
+          <span>Badges</span>
+        </a>
+
+        <div class="ec-nav-label">Compte</div>
+        <button class="ec-nav-item ec-nav-logout" type="button" (click)="logout()">
+          <span class="ec-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Deconnexion</span>
+        </button>
+      </nav>
+
+      <div class="ds-sidebar-upgrade">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <p>Completez votre profil pour un meilleur matching.</p>
+        <div class="ds-upgrade-bar">
+          <div class="ds-upgrade-fill" [style.width]="student.profileScore + '%'"></div>
+        </div>
+        <span>{{ student.profileScore }}% complete</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="ds-overlay" [class.visible]="mobileSidebarOpen" (click)="closeMobileSidebar()"></div>
+
+  <div class="ds-main">
+    <app-student-topbar
+      currentLabel="Entreprises suivies"
+      [profileName]="student.name"
+      [profilePhotoUrl]="student.profilePhotoUrl"
+      (burgerClick)="openMobileSidebar()">
+    </app-student-topbar>
+
+    <main class="ds-content">
+      <!-- Welcome/Page Header Section -->
+      <div class="es-page-header ds-anim-1">
+        <div class="es-header-info">
+          <h1 class="es-title">Vos Entreprises <em>Favorites</em></h1>
+          <p class="es-subtitle">{{ total }} entreprise{{ total > 1 ? 's' : '' }} suivie{{ total > 1 ? 's' : '' }} sur votre réseau</p>
+        </div>
+        
+        <div class="es-header-filters">
+          <div class="es-filter-group">
+            <i class="fa-solid fa-sliders"></i>
+            <select [(ngModel)]="selectedIndustry" (change)="onFilterChange()">
+              <option value="">Tous les secteurs</option>
+              <option *ngFor="let ind of filters.industries" [value]="ind">{{ ind }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="es-loading-wrap" *ngIf="loading">
+        <div class="es-loader"></div>
+        <p>Chargement de votre réseau...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div class="es-empty-state-modern ds-anim-2" *ngIf="!loading && companies.length === 0">
+        <div class="es-empty-illu">
+          <i class="fa-solid fa-building-circle-exclamation"></i>
+        </div>
+        <h3>Aucune entreprise suivie</h3>
+        <p *ngIf="searchTerm || selectedIndustry">Aucun résultat ne correspond à vos filtres actuels.</p>
+        <p *ngIf="!searchTerm && !selectedIndustry">Commencez à suivre des entreprises pour ne rater aucune de leurs opportunités.</p>
+        <a routerLink="/offres" class="es-btn-discover">Explorer les entreprises</a>
+      </div>
+
+      <!-- Grid -->
+      <div class="es-grid-modern ds-anim-2" *ngIf="!loading && companies.length > 0">
+        <div class="es-card-modern" *ngFor="let company of companies; let i = index" [style.animation-delay.s]="i * 0.05">
+          <div class="es-card-top">
+            <div class="es-card-banner-overlay"></div>
+            <div class="es-card-banner-img"></div>
+            <div class="es-card-badge" *ngIf="company.offres_count > 0">
+              {{ company.offres_count }} offre{{ company.offres_count > 1 ? 's' : '' }}
+            </div>
+          </div>
+          
+          <div class="es-card-mid">
+            <div class="es-card-logo-wrap">
+              <img *ngIf="company.profile_photo_url" [src]="company.profile_photo_url" alt="Logo">
+              <div *ngIf="!company.profile_photo_url" class="es-logo-fallback">{{ company.name.charAt(0) }}</div>
+            </div>
+            <div class="es-card-fav">
+              <app-follow-button 
+                [entrepriseId]="company.id" 
+                [initialStatus]="true"
+                (statusChanged)="onFollowStatusChanged($event, company.id)">
+              </app-follow-button>
+            </div>
+          </div>
+          
+          <div class="es-card-info">
+            <h3 class="es-company-name">{{ company.name }}</h3>
+            <div class="es-company-meta">
+              <span class="es-meta-item"><i class="fa-solid fa-layer-group"></i> {{ company.industry || 'Secteur non défini' }}</span>
+              <span class="es-meta-item" *ngIf="company.lieu"><i class="fa-solid fa-location-dot"></i> {{ company.lieu }}</span>
+            </div>
+            <p class="es-company-desc" *ngIf="company.slogan">{{ company.slogan }}</p>
+            
+            <div class="es-card-stats-row">
+              <div class="es-mini-stat">
+                <span class="es-stat-val"><i class="fa-solid fa-star"></i> {{ company.note_moyenne | number:'1.1-1' }}</span>
+                <span class="es-stat-lbl">Rating</span>
+              </div>
+              <div class="es-mini-stat">
+                <span class="es-stat-val">{{ company.followers_count }}</span>
+                <span class="es-stat-lbl">Abonnés</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="es-card-actions-modern">
+            <a [routerLink]="['/etudiant/entreprises', company.id]" class="es-btn-view">
+              Voir la vitrine <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination Modern -->
+      <div class="es-pagination-modern ds-anim-3" *ngIf="!loading && lastPage > 1">
+        <button class="es-pag-btn" [disabled]="currentPage === 1" (click)="loadCompanies(currentPage - 1)">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <div class="es-pag-info">
+          <span>Page <strong>{{ currentPage }}</strong> sur {{ lastPage }}</span>
+        </div>
+        <button class="es-pag-btn" [disabled]="currentPage === lastPage" (click)="loadCompanies(currentPage + 1)">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </main>
+  </div>
+</div>

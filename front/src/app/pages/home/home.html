@@ -1,0 +1,506 @@
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="lockup" id="lockup">
+    <div class="s-wrap">
+      <img class="s-img" id="sImg" src="/assets/images/s-icon.png" alt="StageLink logo" draggable="false">
+      <div class="s-shim" id="sShim"></div>
+    </div>
+
+    <div class="wordmark" id="wordmark">
+      <span class="lw" *ngFor="let letter of letters; let i = index">
+        <span class="ch" [id]="'ch' + i">{{ letter }}</span>
+        <span class="lshim" [id]="'ls' + i"></span>
+      </span>
+    </div>
+  </div>
+
+  <div class="prog-track">
+    <div class="prog-fill" id="progFill"></div>
+  </div>
+</div>
+
+<div id="site">
+
+<!-- NAV -->
+<nav [class.scrolled]="navScrolled">
+  <a routerLink="/" class="nav-logo">
+    <img src="assets/images/logoofficiel.png" alt="StageLink" class="nav-brand-image">
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">Comment ça marche</a></li>
+    <li><a href="#etudiants">Étudiants</a></li>
+    <li><a href="#entreprises">Entreprises</a></li>
+    <li><a href="#temoignages">Témoignages</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a routerLink="/login" class="btn-outline-sm">Se connecter</a>
+    <a routerLink="/register" class="btn-fill-sm">S'inscrire</a>
+  </div>
+  <div class="nav-burger" (click)="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="nav-mobile-menu" [class.open]="mobileOpen">
+  <button class="nav-mobile-close" (click)="closeMenu()"><i class="fa-solid fa-xmark si"></i></button>
+  <a href="#how" (click)="closeMenu()">Comment ça marche</a>
+  <a href="#etudiants" (click)="closeMenu()">Étudiants</a>
+  <a href="#entreprises" (click)="closeMenu()">Entreprises</a>
+  <a routerLink="/login" (click)="closeMenu()">Se connecter</a>
+  <a routerLink="/register" (click)="closeMenu()">S'inscrire</a>
+</div>
+
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-text">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Plateforme #1 des stages IT en Tunisie
+    </div>
+    <h1 class="hero-title">
+      Trouve ton stage,<br/>
+      <em>lance ta carrière</em>
+    </h1>
+    <p class="hero-desc">
+      StageLink connecte les étudiants en informatique avec les meilleures
+      entreprises tunisiennes grâce à un matching intelligent basé
+      sur vos compétences réelles.
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/register" class="btn-primary">
+        <span>Commencer gratuitement</span>
+        <span>→</span>
+      </a>
+      <a href="#how" class="btn-secondary">
+        <i class="fa-solid fa-play si si-sm"></i>
+        Voir comment ça marche
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num" data-count="1200">0</div>
+        <div class="hero-stat-label">Étudiants inscrits</div>
+      </div>
+      <div>
+        <div class="hero-stat-num" data-count="350">0</div>
+        <div class="hero-stat-label">Entreprises partenaires</div>
+      </div>
+      <div>
+        <div class="hero-stat-num" data-count="94">0</div>
+        <div class="hero-stat-label">% de satisfaction</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Background Image Panel -->
+  <div class="hero-bg-panel">
+    <img
+      src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=80&auto=format&fit=crop"
+      alt="Étudiants en recherche de stage"
+      class="hero-bg-img"
+    />
+    <div class="hero-bg-overlay"></div>
+
+    <!-- Floating stat chips over image -->
+    <div class="float-badge float-badge-1">
+      <div class="float-badge-icon"><i class="fa-solid fa-bullseye si"></i></div>
+      <div>Recommandé pour vous</div>
+    </div>
+    <div class="float-badge float-badge-2">
+      <div class="float-badge-icon"><i class="fa-solid fa-trophy si"></i></div>
+      <div>Top Candidat</div>
+    </div>
+    <div class="float-badge float-badge-3">
+      <div class="float-badge-icon"><i class="fa-solid fa-circle-check si"></i></div>
+      <div>Candidature envoyée</div>
+    </div>
+
+    <!-- Matching card overlaid on image -->
+    <div class="hero-card-overlay">
+      <div class="hc-header">
+        <div class="hc-avatar">S</div>
+        <div>
+          <div class="hc-name">Sarah Ben Ali</div>
+          <div class="hc-role">Master Génie Logiciel</div>
+        </div>
+      </div>
+      <div class="hc-score-row">
+        <div>
+          <div class="hc-score-label">Matching Score</div>
+          <div style="font-size:.75rem;color:#aaa;margin-top:.1rem">Stage Backend Dev · Tunis</div>
+        </div>
+        <div class="hc-score-num">87%</div>
+      </div>
+      <div class="hc-skills">
+        <span class="hc-skill matched">Laravel</span>
+        <span class="hc-skill matched">MySQL</span>
+        <span class="hc-skill matched">REST API</span>
+        <span class="hc-skill">Docker</span>
+      </div>
+      <div class="hc-bar-section">
+        <div class="hc-bar-label"><span>Compatibilité</span><span>4/5 skills</span></div>
+        <div class="hc-bar-track"><div class="hc-bar-fill" style="width:87%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- MARQUEE BAND -->
+<div class="marquee-band">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span> Matching intelligent</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Recommandation de stages</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Skill Gap Detector</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Filtrage ATS</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Gamification & Badges</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> PFE · PFA · Stage d'été</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> 100% Gratuit</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Matching intelligent</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Recommandation de stages</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Skill Gap Detector</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Filtrage ATS</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Gamification & Badges</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> PFE · PFA · Stage d'été</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> 100% Gratuit</span>
+  </div>
+</div>
+
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-header reveal">
+    <div class="section-tag">Processus</div>
+    <h2 class="section-title">Aussi simple que <em>1, 2, 3, 4</em></h2>
+    <p class="section-desc">De votre inscription à votre stage en quelques clics. Notre plateforme s'occupe du reste.</p>
+  </div>
+  <div class="how-steps">
+    <div class="how-step reveal reveal-delay-1">
+      <div class="how-step-num">01<div class="how-step-icon"><i class="fa-solid fa-user si"></i></div></div>
+      <h3 class="how-step-title">Créez votre profil</h3>
+      <p class="how-step-desc">Inscrivez-vous et renseignez vos compétences, votre CV et vos liens GitHub/portfolio.</p>
+    </div>
+    <div class="how-step reveal reveal-delay-2">
+      <div class="how-step-num">02<div class="how-step-icon"><i class="fa-solid fa-magnifying-glass si"></i></div></div>
+      <h3 class="how-step-title">Explorez les offres</h3>
+      <p class="how-step-desc">Consultez les offres de stage et voyez en temps réel votre score de matching avec chaque poste.</p>
+    </div>
+    <div class="how-step reveal reveal-delay-3">
+      <div class="how-step-num">03<div class="how-step-icon"><i class="fa-solid fa-rocket si"></i></div></div>
+      <h3 class="how-step-title">Postulez facilement</h3>
+      <p class="how-step-desc">Envoyez votre candidature en un clic et suivez l'avancement de vos demandes en temps réel.</p>
+    </div>
+    <div class="how-step reveal reveal-delay-4">
+      <div class="how-step-num">04<div class="how-step-icon"><i class="fa-solid fa-star si"></i></div></div>
+      <h3 class="how-step-title">Décrochez le stage</h3>
+      <p class="how-step-desc">Recevez une réponse directement de l'entreprise et commencez votre expérience professionnelle.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- FEATURES — ÉTUDIANTS -->
+<section id="etudiants" style="background: var(--cream);">
+  <div class="features-split">
+    <div>
+      <div class="section-tag reveal">Pour les étudiants</div>
+      <h2 class="section-title reveal reveal-delay-1">Votre profil,<br/> votre <em>atout</em></h2>
+      <p class="section-desc reveal reveal-delay-2">
+        Construisez un profil complet, découvrez vos points forts et les
+        compétences à développer pour décrocher le stage idéal.
+      </p>
+      <ul class="features-list">
+        <li class="reveal reveal-delay-2">
+          <div class="feat-check"><i class="fa-solid fa-check si"></i></div>
+          <div class="feat-text">
+            <strong>Matching Intelligent</strong>
+            <span>Visualisez votre taux de compatibilité avec chaque offre selon vos compétences.</span>
+          </div>
+        </li>
+        <li class="reveal reveal-delay-3">
+          <div class="feat-check"><i class="fa-solid fa-check si"></i></div>
+          <div class="feat-text">
+            <strong>Skill Gap Detector</strong>
+            <span>Identifiez les compétences manquantes et améliorez votre profil pour maximiser vos chances.</span>
+          </div>
+        </li>
+        <li class="reveal reveal-delay-4">
+          <div class="feat-check"><i class="fa-solid fa-check si"></i></div>
+          <div class="feat-text">
+            <strong>Analyse de CV automatique</strong>
+            <span>Téléchargez votre CV et laissez l'IA extraire vos compétences automatiquement.</span>
+          </div>
+        </li>
+        <li class="reveal reveal-delay-4">
+          <div class="feat-check"><i class="fa-solid fa-check si"></i></div>
+          <div class="feat-text">
+            <strong>Badges & Gamification</strong>
+            <span>Gagnez des badges en complétant votre profil et en posant vos candidatures.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="features-visual reveal reveal-delay-2">
+      <div class="features-grid-inner">
+        <div class="f-card tall">
+          <div class="f-card-icon"><i class="fa-solid fa-bullseye si"></i></div>
+          <div class="f-card-title">Matching Score</div>
+          <div class="f-card-desc">Compatibilité calculée en temps réel selon vos compétences vs. les exigences.</div>
+          <div style="margin-top:1.5rem">
+            <div style="font-family:var(--font-display);font-size:3rem;font-weight:700;color:var(--rose);line-height:1">87%</div>
+            <div style="font-size:.75rem;color:#aaa;margin-top:.3rem">Score moyen des matchings</div>
+          </div>
+        </div>
+        <div class="f-card">
+          <div class="f-card-icon"><i class="fa-solid fa-chart-bar si"></i></div>
+          <div class="f-card-title">Skill Gap</div>
+          <div class="f-card-desc">Détectez les lacunes et progressez.</div>
+        </div>
+        <div class="f-card">
+          <div class="f-card-icon"><i class="fa-solid fa-trophy si"></i></div>
+          <div class="f-card-title">Badges</div>
+          <div class="f-card-desc">Récompenses pour chaque action.</div>
+        </div>
+        <div class="f-card">
+          <div class="f-card-icon"><i class="fa-solid fa-paper-plane si"></i></div>
+          <div class="f-card-title">Suivi candidatures</div>
+          <div class="f-card-desc">Statut en temps réel.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FEATURES — ENTREPRISES -->
+<section id="entreprises" style="background: white;">
+  <div class="features-split reverse">
+    <div>
+      <div class="section-tag reveal">Pour les entreprises</div>
+      <h2 class="section-title reveal reveal-delay-1">Trouvez les <em>meilleurs</em><br/> profils IT</h2>
+      <p class="section-desc reveal reveal-delay-2">
+        Publiez vos offres de stage et laissez notre système filtrer et classer
+        automatiquement les meilleurs candidats pour vous.
+      </p>
+      <ul class="features-list">
+        <li class="reveal reveal-delay-2">
+          <div class="feat-check"><i class="fa-solid fa-check si"></i></div>
+          <div class="feat-text">
+            <strong>Publication d'offres simplifiée</strong>
+            <span>Créez et gérez vos offres de stage PFE, PFA ou été en quelques minutes.</span>
+          </div>
+        </li>
+        <li class="reveal reveal-delay-3">
+          <div class="feat-check"><i class="fa-solid fa-check si"></i></div>
+          <div class="feat-text">
+            <strong>Filtrage ATS intelligent</strong>
+            <span>Les candidatures sont classées automatiquement selon leur compatibilité avec le poste.</span>
+          </div>
+        </li>
+        <li class="reveal reveal-delay-4">
+          <div class="feat-check"><i class="fa-solid fa-check si"></i></div>
+          <div class="feat-text">
+            <strong>Top candidats mis en avant</strong>
+            <span>Identifiez immédiatement les profils les plus pertinents parmi toutes vos candidatures.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="features-visual reveal reveal-delay-2">
+      <div class="features-grid-inner">
+        <div class="f-card">
+          <div class="f-card-icon"><i class="fa-solid fa-clipboard-list si"></i></div>
+          <div class="f-card-title">Publication</div>
+          <div class="f-card-desc">Offres en ligne en 3 minutes.</div>
+        </div>
+        <div class="f-card">
+          <div class="f-card-icon"><i class="fa-solid fa-robot si"></i></div>
+          <div class="f-card-title">Filtrage ATS</div>
+          <div class="f-card-desc">Classement automatique.</div>
+        </div>
+        <div class="f-card tall">
+          <div class="f-card-icon"><i class="fa-solid fa-users si"></i></div>
+          <div class="f-card-title">Top Candidats</div>
+          <div class="f-card-desc">Les meilleurs profils mis en avant selon leur score.</div>
+          <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:.6rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem .8rem;background:var(--rose-10);border-radius:10px">
+              <span style="font-size:.8rem;font-weight:600">Sarah B.</span>
+              <span style="font-size:.8rem;color:var(--rose);font-weight:700">94%</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem .8rem;background:var(--plum-10);border-radius:10px">
+              <span style="font-size:.8rem;font-weight:600">Mohamed R.</span>
+              <span style="font-size:.8rem;color:var(--plum);font-weight:700">88%</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem .8rem;background:var(--rose-10);border-radius:10px;opacity:.6">
+              <span style="font-size:.8rem;font-weight:600">Aymen K.</span>
+              <span style="font-size:.8rem;color:var(--rose);font-weight:700">82%</span>
+            </div>
+          </div>
+        </div>
+        <div class="f-card">
+          <div class="f-card-icon"><i class="fa-solid fa-chart-line si"></i></div>
+          <div class="f-card-title">Statistiques</div>
+          <div class="f-card-desc">Tableau de bord complet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- STATS BAND -->
+<div class="stats-band">
+  <div class="stat-item reveal">
+    <div class="stat-num"><span data-count="1200">0</span>+</div>
+    <div class="stat-label">Étudiants inscrits</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <div class="stat-num"><span data-count="350">0</span>+</div>
+    <div class="stat-label">Entreprises partenaires</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <div class="stat-num"><span data-count="800">0</span>+</div>
+    <div class="stat-label">Stages publiés</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <div class="stat-num"><span data-count="94">0</span>%</div>
+    <div class="stat-label">Taux de satisfaction</div>
+  </div>
+</div>
+
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="temoignages">
+  <div class="testi-header">
+    <div class="section-tag reveal">Témoignages</div>
+    <h2 class="section-title reveal reveal-delay-1">Ils nous font <em>confiance</em></h2>
+    <p class="section-desc reveal reveal-delay-2" style="margin:0 auto;text-align:center">
+      Des étudiants et entreprises qui ont trouvé leur bonheur sur StageLink.
+    </p>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-stars"><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i></div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Grâce au matching intelligent, j'ai trouvé un stage PFE parfaitement adapté à mes compétences Laravel et Angular en moins d'une semaine !</p>
+      <div class="testi-author">
+        <div class="testi-avatar">S</div>
+        <div>
+          <div class="testi-author-name">Sarah Ben Salah</div>
+          <div class="testi-author-role">Étudiante Master GL · EPI Digital</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card featured reveal reveal-delay-2">
+      <div class="testi-stars"><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i></div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Le Skill Gap Detector m'a montré exactement quelles compétences améliorer. Après deux semaines, mon score de matching est passé de 62% à 89% !</p>
+      <div class="testi-author">
+        <div class="testi-avatar">M</div>
+        <div>
+          <div class="testi-author-name">Mohamed Farhat</div>
+          <div class="testi-author-role">Étudiant Ingénieur · INSAT</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-3">
+      <div class="testi-stars"><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i><i class="fa-solid fa-star si star"></i></div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">En tant que startup, nous avons reçu 40 candidatures et le classement ATS nous a permis d'identifier les 5 meilleurs profils en quelques minutes.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">T</div>
+        <div>
+          <div class="testi-author-name">Takwa Mekki</div>
+          <div class="testi-author-role">RH · TechStart Tunis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <div class="section-tag reveal">Rejoignez-nous</div>
+    <h2 class="section-title reveal reveal-delay-1">Prêt à trouver votre<br/> <em>prochain stage ?</em></h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Rejoignez des milliers d'étudiants et d'entreprises qui font confiance
+      à StageLink pour leurs stages informatiques en Tunisie.
+    </p>
+    <div class="cta-buttons reveal reveal-delay-3">
+      <a routerLink="/register" [queryParams]="{role: 'etudiant'}" class="btn-primary">
+        <span>Je suis étudiant</span>
+        <span>→</span>
+      </a>
+      <a routerLink="/register" [queryParams]="{role: 'entreprise'}" class="btn-secondary">Je suis une entreprise</a>
+    </div>
+    <div class="cta-card-row">
+      <div class="cta-mini-card reveal reveal-delay-1">
+        <div class="cta-mini-icon"><i class="fa-solid fa-graduation-cap si"></i></div>
+        <div class="cta-mini-title">PFE</div>
+        <div class="cta-mini-desc">Projet de Fin d'Études</div>
+      </div>
+      <div class="cta-mini-card reveal reveal-delay-2">
+        <div class="cta-mini-icon"><i class="fa-solid fa-book-open si"></i></div>
+        <div class="cta-mini-title">PFA</div>
+        <div class="cta-mini-desc">Projet de Fin d'Année</div>
+      </div>
+      <div class="cta-mini-card reveal reveal-delay-3">
+        <div class="cta-mini-icon"><i class="fa-solid fa-sun si"></i></div>
+        <div class="cta-mini-title">Stage d'été</div>
+        <div class="cta-mini-desc">Stage de découverte</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">
+        <img src="assets/images/logoofficiel.png" alt="StageLink" class="footer-brand-image">
+      </div>
+      <p class="footer-tagline">
+        La plateforme dédiée aux stages informatiques en Tunisie.<br/>
+        Matching intelligent · Recommandation · ATS
+      </p>
+    </div>
+    <div>
+      <div class="footer-col-title">Plateforme</div>
+      <ul class="footer-links">
+        <li><a routerLink="/">Comment ça marche</a></li>
+        <li><a routerLink="/">Pour les étudiants</a></li>
+        <li><a routerLink="/">Pour les entreprises</a></li>
+        <li><a routerLink="/">Offres de stage</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Compte</div>
+      <ul class="footer-links">
+        <li><a routerLink="/register">S'inscrire</a></li>
+        <li><a routerLink="/login">Se connecter</a></li>
+        <li><a routerLink="/">Mon profil</a></li>
+        <li><a routerLink="/">Mes candidatures</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">À propos</div>
+      <ul class="footer-links">
+        <li><a routerLink="/">À propos de nous</a></li>
+        <li><a routerLink="/">Contact</a></li>
+        <li><a routerLink="/">Politique de confidentialité</a></li>
+        <li><a routerLink="/">CGU</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025–2026 StageLink</span>
+    <span>Conçu avec <i class="fa-solid fa-heart si si-heart" style="color: #ff4757;"></i> par Farhat Mohamed Rami & Bellarej Chaima</span>
+  </div>
+</footer>
+</div>

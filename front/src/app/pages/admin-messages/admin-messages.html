@@ -1,0 +1,91 @@
+<div class="adm-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="adm-main">
+    <div class="adm-header">
+      <div class="adm-header-stack">
+        <div class="adm-header-row">
+          <a routerLink="/admin/candidatures" class="adm-back-link" aria-label="Retour aux candidatures">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+          <div>
+            <h1 class="adm-header-title">Messagerie supervisée</h1>
+            <p class="adm-header-sub" *ngIf="conversation; else defaultSub">
+              Conversation entre <strong>{{ $any(conversation).etudiant?.name }}</strong> et
+              <strong>{{ $any(conversation).entreprise?.name }}</strong>
+            </p>
+            <ng-template #defaultSub>
+              <p class="adm-header-sub">Consultez les échanges liés aux candidatures acceptées.</p>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <span class="adm-badge adm-badge--gray">
+        <i class="fa-solid fa-shield-halved"></i>
+        Lecture seule
+      </span>
+    </div>
+
+    <div class="adm-body adm-body--chat">
+      <div class="adm-alert adm-alert--info" *ngIf="loading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        Chargement de la conversation...
+      </div>
+
+      <div class="adm-alert adm-alert--error" *ngIf="error">{{ error }}</div>
+
+      <section class="adm-card adm-chat-shell" *ngIf="conversation">
+        <div class="adm-chat-meta">
+          <div class="adm-chat-badges">
+            <span class="adm-badge adm-badge--blue">Offre : {{ conversation.offre.titre }}</span>
+            <span class="adm-badge adm-badge--gray">Conversation #{{ conversation.id }}</span>
+          </div>
+
+          <div class="adm-chat-participants">
+            <div class="adm-chat-person">
+              <span class="adm-chat-person-label">Étudiant</span>
+              <strong>{{ $any(conversation).etudiant?.name }}</strong>
+            </div>
+            <div class="adm-chat-person">
+              <span class="adm-chat-person-label">Entreprise</span>
+              <strong>{{ $any(conversation).entreprise?.name }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-chat-messages">
+          <article
+            *ngFor="let msg of conversation.messages"
+            class="adm-msg"
+            [ngClass]="msg.sender?.role === 'etudiant' ? 'msg-student' : 'msg-enterprise'"
+          >
+            <div class="adm-msg-head">
+              <strong>{{ msg.sender?.name }}</strong>
+              <span>
+                {{ msg.created_at | date:'dd/MM • HH:mm' }}
+                <span *ngIf="msg.lu_le" class="adm-read-label" title="Message vu par le destinataire">
+                   • Vu
+                </span>
+              </span>
+            </div>
+
+            <div class="adm-msg-body" *ngIf="msg.contenu">{{ msg.contenu }}</div>
+
+            <div class="adm-msg-attachment" *ngIf="msg.attachment">
+              <i class="fa-solid fa-paperclip"></i>
+              <a [href]="msg.attachment.url" target="_blank" rel="noopener noreferrer">
+                {{ msg.attachment.name }}
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="adm-chat-footer">
+          <i class="fa-solid fa-eye"></i>
+          Mode supervision admin · les échanges restent visibles sans modification possible
+        </div>
+      </section>
+    </div>
+  </main>
+</div>

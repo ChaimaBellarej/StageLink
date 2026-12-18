@@ -1,0 +1,27 @@
+# Configuration locale et fichiers temporaires
+.env
+.env.*
+!.env.example
+*.tmp
+/front/temp_build/
+/back/storage/fonts/*.json
+
+# Scripts de diagnostic et de peuplement lancés manuellement
+/back/check_*.php
+/back/scratch_*.php
+/back/seed_*.php
+/back/reset_user_password.php
+/back/create_demo_student.php
+/back/migrate_emails.php
+/back/populate_offer_skills.php
+/back/test_pdf.php
+
+# Outils de développement locaux
+.agents/
+.codex/
+.claude/
+.cursor/
+AGENTS.md
+CLAUDE.md
+.mcp.json
+/back/boost.json

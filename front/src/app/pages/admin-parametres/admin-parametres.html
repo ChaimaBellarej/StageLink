@@ -1,0 +1,77 @@
+<div class="adm-layout">
+  <app-admin-sidebar></app-admin-sidebar>
+
+  <main class="adm-main">
+    <div class="adm-header">
+      <div>
+        <h1 class="adm-header-title">Paramètres</h1>
+        <p class="adm-header-sub">Gérez votre profil et vos informations de connexion admin</p>
+      </div>
+    </div>
+
+    <div class="adm-body">
+      <div class="adm-params-grid">
+
+        <!-- Profile card -->
+        <div class="adm-card">
+          <p class="adm-card-title">Informations du compte</p>
+          <div class="adm-params-avatar-row">
+            <div class="adm-params-avatar">{{ user?.name?.charAt(0) ?? 'A' }}</div>
+            <div>
+              <div style="font-size:16px;font-weight:700;color:var(--adm-text)">{{ user?.name }}</div>
+              <div style="font-size:12px;color:var(--adm-pink);margin-top:3px;">Administrateur · StageLink</div>
+            </div>
+          </div>
+          <hr class="adm-divider">
+
+          <div class="adm-alert adm-alert--success" *ngIf="success">{{ success }}</div>
+          <div class="adm-alert adm-alert--error"   *ngIf="error">{{ error }}</div>
+
+          <form (ngSubmit)="saveSettings()" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="adm-field">
+              <label class="adm-label">Nom complet</label>
+              <input class="adm-input" type="text" [(ngModel)]="form.name" name="name" required>
+            </div>
+            <div class="adm-field">
+              <label class="adm-label">Adresse email</label>
+              <input class="adm-input" type="email" [(ngModel)]="form.email" name="email" required>
+            </div>
+            <button type="submit" class="adm-btn adm-btn--primary" [disabled]="saving" style="align-self:flex-start;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="!saving">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+              </svg>
+              <span class="adm-spinner" style="width:14px;height:14px;margin:0;" *ngIf="saving"></span>
+              {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+          </form>
+        </div>
+
+        <!-- Password card -->
+        <div class="adm-card">
+          <p class="adm-card-title">Changer le mot de passe</p>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="adm-field">
+              <label class="adm-label">Mot de passe actuel</label>
+              <input class="adm-input" type="password" [(ngModel)]="form.current_password" name="current_password" placeholder="••••••••">
+            </div>
+            <div class="adm-field">
+              <label class="adm-label">Nouveau mot de passe</label>
+              <input class="adm-input" type="password" [(ngModel)]="form.password" name="password" placeholder="••••••••">
+            </div>
+            <div class="adm-field">
+              <label class="adm-label">Confirmer le mot de passe</label>
+              <input class="adm-input" type="password" [(ngModel)]="form.password_confirmation" name="password_confirmation" placeholder="••••••••">
+            </div>
+            <div class="adm-params-tip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Laissez vide si vous ne souhaitez pas changer le mot de passe.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
