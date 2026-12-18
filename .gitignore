@@ -15,13 +15,3 @@
 /back/migrate_emails.php
 /back/populate_offer_skills.php
 /back/test_pdf.php
-
-# Outils de développement locaux
-.agents/
-.codex/
-.claude/
-.cursor/
-AGENTS.md
-CLAUDE.md
-.mcp.json
-/back/boost.json
