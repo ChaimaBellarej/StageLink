@@ -14,6 +14,7 @@ import { AuthService, RegisterData } from '../../services/auth';
   styleUrls: ['./register.css'],
 })
 export class Register implements OnDestroy {
+  readonly preview = location.hostname.endsWith('.github.io');
   private destroyRef = inject(DestroyRef);
 
   selectedRole: 'etudiant' | 'entreprise' = 'etudiant';

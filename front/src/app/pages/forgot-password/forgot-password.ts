@@ -20,6 +20,7 @@ type ForgotPasswordStep = 1 | 2 | 3 | 4;
   styleUrls: ['./forgot-password.css'],
 })
 export class ForgotPassword implements OnDestroy {
+  readonly preview = location.hostname.endsWith('.github.io');
   private destroyRef = inject(DestroyRef);
   private document = inject(DOCUMENT);
   private cdr = inject(ChangeDetectorRef);

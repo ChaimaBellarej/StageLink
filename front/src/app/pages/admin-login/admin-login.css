@@ -33,7 +33,7 @@
   flex: 1;
   position: relative;
   overflow: hidden;
-  background-image: url('/assets/images/tyler-franta-iusJ25iYu1c-unsplash.jpg');
+  background-image: url('../../../assets/images/tyler-franta-iusJ25iYu1c-unsplash.jpg');
   background-size: cover;
   background-position: center;
 }

@@ -16,7 +16,7 @@
 
     <!-- Logo -->
     <a routerLink="/" class="rp-logo">
-      <img src="/assets/images/white.png" alt="StageLink" class="rp-logo-image">
+      <img src="assets/images/white.png" alt="StageLink" class="rp-logo-image">
     </a>
 
     <!-- Hero text -->
@@ -116,12 +116,15 @@
 
       <!-- Mobile logo -->
       <a routerLink="/" class="rp-logo rp-logo-mobile">
-        <img src="/assets/images/white.png" alt="StageLink" class="rp-logo-image">
+        <img src="assets/images/white.png" alt="StageLink" class="rp-logo-image">
       </a>
 
       <!-- Heading -->
       <div class="rp-heading">
         <h2 class="rp-title">Créer votre compte</h2>
+        @if (preview) {
+          <p>Démo en lecture seule. Ce formulaire fonctionne avec le serveur Laravel en local.</p>
+        }
     
       </div>
 
@@ -156,7 +159,7 @@
 
       <!-- Form Container -->
       <ng-container *ngIf="!success">
-        <form class="rp-form" (ngSubmit)="onSubmit()" novalidate>
+        <form [attr.inert]="preview ? true : null" class="rp-form" (ngSubmit)="onSubmit()" novalidate>
 
         <!-- Row: Nom -->
         <div class="rp-field rp-anim-1">

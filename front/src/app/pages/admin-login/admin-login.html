@@ -6,7 +6,7 @@
     <div class="al-photo-overlay"></div>
     <div class="al-left-content">
       <div class="al-brand">
-        <img src="/assets/images/logoofficiel.png" alt="StageLink" class="al-brand-image">
+        <img src="assets/images/logoofficiel.png" alt="StageLink" class="al-brand-image">
       </div>
       <h1 class="al-tagline">
         Gérez vos données,<br/>
@@ -23,6 +23,9 @@
 
       <div class="al-card-header">
         <h2 class="al-card-title">Bonjour, administrateur</h2>
+        @if (preview) {
+          <p>Démo en lecture seule. Ce formulaire fonctionne avec le serveur Laravel en local.</p>
+        }
         <p class="al-card-sub">Accès réservé à l'équipe StageLink</p>
       </div>
 
@@ -32,7 +35,7 @@
         {{ error }}
       </div>
 
-      <form class="al-form" (ngSubmit)="login()" novalidate>
+      <form [attr.inert]="preview ? true : null" class="al-form" (ngSubmit)="login()" novalidate>
 
         <!-- Email -->
         <div class="al-field">

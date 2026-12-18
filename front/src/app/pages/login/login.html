@@ -13,7 +13,7 @@
 
     <!-- Logo -->
     <a routerLink="/" class="lp-logo">
-      <img src="/assets/images/white.png" alt="StageLink" class="lp-logo-image">
+      <img src="assets/images/white.png" alt="StageLink" class="lp-logo-image">
     </a>
 
     <!-- Hero text -->
@@ -140,12 +140,15 @@
 
       <!-- Mobile logo -->
       <a routerLink="/" class="lp-logo lp-logo-mobile">
-        <img src="/assets/images/white.png" alt="StageLink" class="lp-logo-image">
+        <img src="assets/images/white.png" alt="StageLink" class="lp-logo-image">
       </a>
 
       <!-- Heading -->
       <div class="lp-heading">
         <h2 class="lp-title">Bienvenue</h2>
+        @if (preview) {
+          <p>Démo en lecture seule. Ce formulaire fonctionne avec le serveur Laravel en local.</p>
+        }
         <p class="lp-subtitle">Connectez-vous pour accéder à votre espace</p>
       </div>
 
@@ -156,7 +159,7 @@
       </div>
 
       <!-- Form -->
-      <form class="lp-form" (ngSubmit)="onSubmit()" novalidate>
+      <form [attr.inert]="preview ? true : null" class="lp-form" (ngSubmit)="onSubmit()" novalidate>
 
         <!-- Email -->
         <div class="lp-field lp-anim-1">
@@ -233,7 +236,7 @@
           <span></span>
         </div>
 
-        <div class="lp-social-btns">
+        <div class="lp-social-btns" [attr.inert]="preview ? true : null">
           <button type="button" class="lp-social-btn lp-btn-google" (click)="loginWith('google')">
             <img src="https://img.icons8.com/color/512/google-logo.png" alt="Google">
           </button>

@@ -14,6 +14,7 @@ import { RouteWarmupService } from '../../services/route-warmup';
   styleUrls: ['./login.css'],
 })
 export class Login {
+  readonly preview = location.hostname.endsWith('.github.io');
   private destroyRef = inject(DestroyRef);
   private routeWarmup = inject(RouteWarmupService);
 
